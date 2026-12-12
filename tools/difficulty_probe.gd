@@ -16,20 +16,46 @@ extends Node
 ##   NARROW    - a walkable top smaller than the marble in one axis.
 ##
 ## Jump budget facts (player/marble.gd + project gravity 20):
-##   jump_speed 7.5 -> airtime 0.75 s, apex ~1.4 units.
-##   max_speed 12.0 -> flat jump reach ~9.0 units; at a sane 8 m/s ~6.0.
-##   WIDE_GAP_LIMIT 6.5 is deliberately conservative: it flags gaps that need
-##   near-full speed. Gaps up to the ~9.0 reach are still jumpable; only a gap
-##   beyond the reach (with no bridge/ramp assist) is truly impossible. Re-run
-##   this probe whenever max_speed changes -- the limit does NOT auto-track it.
-##
+##   jump_speed 7.5 -> airtime 0.75 s, apex ~1.4 units at gravity_scale 1.0.
+##   max_speed 12.0 -> flat jump reach ~9.0 units at gravity_scale 1.0.
+## The budget is SCALED PER LEVEL by def.gravity_scale (R3, user ruling
+## 2026-12-13): a fixed 9.0 reach produced permanent false WIDE_GAP flags on
+## low-gravity levels (moonwalk scale 0.35 -> real reach ~25.7). Now:
+##   reach = max_speed * 2 * jump_speed / (gravity * gravity_scale)
+##   apex  = jump_speed^2 / (2 * gravity * gravity_scale)
+## jump_speed/max_speed are parsed from player/marble.gd so the probe cannot
+## drift from the player physics.
+## Flags:
+##   UNREACHABLE  - route-aware BFS verdict: the finish platform is not
+##                  reachable from start within the gravity-scaled jump
+##                  budget. Models: jump reach scaled by the level's
+##                  gravity_scale, landing-height airtime, jump-boost pickups
+##                  (DOUBLE_JUMP / SUPER_JUMP x2.2), and assist gimmicks
+##                  (cannon/portal/bounce/mover/bridge) near a gap midpoint.
+##                  KNOWN LIMITATION -- does NOT model: wind/updraft zones,
+##                  walkable ramps (slopes), cannon/portal trajectories with
+##                  specific arcs, or PLANE/flight power-ups. Levels using
+##                  those read UNREACHABLE as a false positive (e.g.
+##                  updraft_2, cannonball, night_flight). Treat UNREACHABLE
+##                  as a hint to inspect, not a verdict.
+##   WIDE_GAP_WARN- pairwise gap beyond the conservative WIDE_GAP_LIMIT (6.5)
+##                  but within reach: informational only. Pairwise scanning
+##                  includes cross-branch pairs the player never jumps
+##                  between (lock_and_key: 4/4 old hard flags were such
+##                  pairs), so this tier is NOT a fall verdict.
+##   TALL_STEP    - step above apex * 0.96 with no ramp/assist (informational).
+##   NARROW       - a walkable top smaller than the marble in one axis.
 ## Exit code 0 = probe ran; flags are evidence, not failures.
 
+const REACH_MARGIN := 0.9
 const WIDE_GAP_LIMIT := 6.5
-const TALL_STEP_LIMIT := 1.35
 const NARROW_LIMIT := 1.6
 const ASSIST_RADIUS := 5.0
 const PAIR_SCAN := 10.0
+const MARBLE_SRC := "res://player/marble.gd"
+const DEFAULT_GRAVITY_FALLBACK := 20.0
+const JUMP_SPEED_FALLBACK := 7.5
+const MAX_SPEED_FALLBACK := 12.0
 
 var _holder: Node3D
 
@@ -50,13 +76,56 @@ func _probe_level(index: int) -> void:
 	def.build(builder)
 	var platforms := _collect_platforms(builder)
 	var assists := _collect_assists(builder)
-	var flags := _analyse(def, platforms, assists)
-	print("[PROBE] level=%02d id=%s platforms=%d assists=%d flags=%d" % [
-		index, def.id, platforms.size(), assists.size(), flags.size()])
+	var budget := _jump_budget(def.gravity_scale)
+	var start_pos: Vector3 = builder.start_position
+	var finish_pos: Vector3 = builder.finish.global_position if builder.finish != null else Vector3.ZERO
+	# Jump-boost pickups (DOUBLE_JUMP / SUPER_JUMP) extend the apex; the probe
+	# must model them or levels that route through a boost read UNREACHABLE
+	# (moonwalk: the high ledge is explicitly "too high for one jump").
+	var boosts: Array[Vector3] = []
+	for pickup in builder.pickups:
+		if pickup.kind == PowerUps.Kind.DOUBLE_JUMP or pickup.kind == PowerUps.Kind.SUPER_JUMP:
+			boosts.append(pickup.global_position)
+	var flags := _analyse(def, platforms, assists, budget, start_pos, finish_pos, boosts)
+	print("[PROBE] level=%02d id=%s platforms=%d assists=%d flags=%d gscale=%.2f reach=%.1f" % [
+		index, def.id, platforms.size(), assists.size(), flags.size(),
+		def.gravity_scale, budget["reach"]])
 	for flag in flags:
 		print("[PROBE]   %s" % flag)
 	_holder.queue_free()
 	_holder = null
+
+
+## Jump budget for one level, scaled by its gravity_scale.
+## jump_speed/max_speed are parsed from the player script so this probe can
+## never drift from the real physics; gravity comes from project settings.
+func _jump_budget(gravity_scale: float) -> Dictionary:
+	var g := float(ProjectSettings.get_setting(
+		"physics/3d/default_gravity", DEFAULT_GRAVITY_FALLBACK)) * gravity_scale
+	var jump_speed := _marble_stat("jump_speed", JUMP_SPEED_FALLBACK)
+	var max_speed := _marble_stat("max_speed", MAX_SPEED_FALLBACK)
+	var airtime := 2.0 * jump_speed / g
+	return {
+		"g": g,
+		"jump_speed": jump_speed,
+		"max_speed": max_speed,
+		"reach": max_speed * airtime,
+		"apex": jump_speed * jump_speed / (2.0 * g),
+	}
+
+
+func _marble_stat(stat_name: String, fallback: float) -> float:
+	var f := FileAccess.open(MARBLE_SRC, FileAccess.READ)
+	if f == null:
+		return fallback
+	var text := f.get_as_text()
+	f.close()
+	var re := RegEx.new()
+	re.compile("@export var %s: float = ([0-9.]+)" % stat_name)
+	var m := re.search(text)
+	if m == null:
+		return fallback
+	return float(m.get_string(1))
 
 
 ## World AABBs of every static box, plus movers, crumble tiles and bridges.
@@ -109,7 +178,12 @@ func _world_aabb(shape_node: CollisionShape3D) -> AABB:
 		return AABB(Vector3.ZERO, Vector3.ZERO)
 	var local_size: Vector3 = box.size
 	var body := shape_node.get_parent()
-	var xform: Transform3D = body.transform
+	# LevelBuilder.box() sets position/rotation on the CollisionShape3D itself
+	# (the node _fill_box returns), not on the parent StaticBody3D -- so the
+	# shape node's own transform must be composed in, or every static box is
+	# measured at the world origin (R2 review HIGH). Movers/crumbles keep the
+	# shape at the body origin, so body.transform * identity is unchanged.
+	var xform: Transform3D = body.transform * shape_node.transform
 	var parent := body.get_parent()
 	while parent != null and parent != _holder:
 		xform = parent.transform * xform
@@ -153,8 +227,17 @@ func _walk_nodes(node: Node) -> Array:
 	return out
 
 
-func _analyse(def: LevelDef, platforms: Array, assists: Array) -> Array:
+func _analyse(def: LevelDef, platforms: Array, assists: Array,
+		budget: Dictionary, start_pos: Vector3, finish_pos: Vector3,
+		boosts: Array) -> Array:
 	var flags: Array = []
+	var apex: float = budget["apex"]
+	var step_limit := apex * 0.96
+	# Hard verdict: is the finish platform reachable from start within the
+	# gravity-scaled jump budget? Route-aware BFS -- kills the cross-branch
+	# pairwise noise (lock_and_key: 4/4 old WIDE_GAP flags were cross-branch).
+	flags.append_array(_route_check(platforms, assists, budget,
+			start_pos, finish_pos, boosts))
 	for i in platforms.size():
 		var a: AABB = platforms[i]["aabb"]
 		# Narrow walkable tops: floor slabs are 1.0 thick; kerbs (0.7),
@@ -179,18 +262,125 @@ func _analyse(def: LevelDef, platforms: Array, assists: Array) -> Array:
 				(maxf(a.position.x, b.position.x) + minf(a.end.x, b.end.x)) / 2.0,
 				maxf(top_a, top_b),
 				(maxf(a.position.z, b.position.z) + minf(a.end.z, b.end.z)) / 2.0)
-			var assisted := false
-			for assist in assists:
-				if Vector2(assist.x - midpoint.x, assist.z - midpoint.z).length() < ASSIST_RADIUS:
-					assisted = true
-					break
+			var assisted := _assisted_near(midpoint, assists)
+			# Informational only: pairwise gaps include cross-branch pairs the
+			# player never jumps between. The UNREACHABLE verdict above is the
+			# hard signal; these are "needs near-full speed" hints.
 			if gap > WIDE_GAP_LIMIT and not assisted:
-				flags.append("WIDE_GAP gap=%.1f tops=(%.1f,%.1f) at=(%.1f,%.1f)" % [
-					gap, top_a, top_b, midpoint.x, midpoint.z])
-			elif gap < 2.5 and step > TALL_STEP_LIMIT and not assisted:
+				flags.append("WIDE_GAP_WARN gap=%.1f reach=%.1f tops=(%.1f,%.1f) at=(%.1f,%.1f)" % [
+					gap, budget["reach"], top_a, top_b, midpoint.x, midpoint.z])
+			elif gap < 2.5 and step > step_limit and not assisted:
 				# Kerbs (0.7) are not meant to be climbed; only real floor
 				# slabs (>= 0.9 thick) count as steps.
 				if a.size.y >= 0.9 and b.size.y >= 0.9:
-					flags.append("TALL_STEP step=%.1f gap=%.1f at=(%.1f,%.1f)" % [
-						step, gap, midpoint.x, midpoint.z])
+					flags.append("TALL_STEP step=%.1f limit=%.1f gap=%.1f at=(%.1f,%.1f)" % [
+						step, step_limit, gap, midpoint.x, midpoint.z])
 	return flags
+
+
+func _assisted_near(midpoint: Vector3, assists: Array) -> bool:
+	for assist in assists:
+		if Vector2(assist.x - midpoint.x, assist.z - midpoint.z).length() < ASSIST_RADIUS:
+			return true
+	return false
+
+
+## Route-aware reachability: BFS from the start platform to the finish
+## platform over directed jumpable edges. UNREACHABLE = the level forces a
+## fall no matter how well it is played (the user's "一定會掉落" complaint).
+func _route_check(platforms: Array, assists: Array, budget: Dictionary,
+		start_pos: Vector3, finish_pos: Vector3, boosts: Array) -> Array:
+	var flags: Array = []
+	var n := platforms.size()
+	if n < 2:
+		return flags
+	var start_idx := _platform_under(platforms, start_pos)
+	var finish_idx := _platform_under(platforms, finish_pos)
+	if start_idx < 0 or finish_idx < 0:
+		flags.append("UNREACHABLE marker platform missing start=%d finish=%d" % [
+			start_idx, finish_idx])
+		return flags
+	var adj: Array = []
+	adj.resize(n)
+	for i in n:
+		adj[i] = []
+	for i in n:
+		for j in n:
+			if i != j and _jumpable(platforms[i]["aabb"], platforms[j]["aabb"],
+					assists, budget, boosts):
+				adj[i].append(j)
+	var seen: Array = []
+	seen.resize(n)
+	for i in n:
+		seen[i] = false
+	var queue: Array = [start_idx]
+	seen[start_idx] = true
+	while not queue.is_empty():
+		var cur: int = queue.pop_front()
+		for nb in adj[cur]:
+			if not seen[nb]:
+				seen[nb] = true
+				queue.append(nb)
+	if not seen[finish_idx]:
+		flags.append("UNREACHABLE finish not reachable from start (reach=%.1f apex=%.1f)" % [
+			budget["reach"], budget["apex"]])
+	return flags
+
+
+## Index of the platform that is the landing surface under [param pos]:
+## XZ containment preferred, else the nearest top within 5 units.
+func _platform_under(platforms: Array, pos: Vector3) -> int:
+	var best := -1
+	var best_score := 1e18
+	for i in platforms.size():
+		var a: AABB = platforms[i]["aabb"]
+		var inside := (pos.x >= a.position.x and pos.x <= a.end.x
+				and pos.z >= a.position.z and pos.z <= a.end.z)
+		var dx := 0.0 if inside else minf(absf(pos.x - a.position.x), absf(pos.x - a.end.x))
+		var dz := 0.0 if inside else minf(absf(pos.z - a.position.z), absf(pos.z - a.end.z))
+		var xz := dx * dx + dz * dz
+		if xz > 25.0:
+			continue
+		# prefer the highest top at/below the marker (the landing shelf)
+		var score := xz * 100.0 - a.end.y
+		if score < best_score:
+			best_score = score
+			best = i
+	return best
+
+
+## Directed: can the marble jump from platform a onto platform b? Reach
+## scales with the landing height difference -- jumping down extends airtime,
+## jumping up is capped by the apex. An assist near the gap midpoint crosses
+## any gap (cannon/portal/bounce/mover/...).
+func _jumpable(a: AABB, b: AABB, assists: Array, budget: Dictionary,
+		boosts: Array) -> bool:
+	var dx := maxf(0.0, maxf(a.position.x - b.end.x, b.position.x - a.end.x))
+	var dz := maxf(0.0, maxf(a.position.z - b.end.z, b.position.z - a.end.z))
+	var gap := sqrt(dx * dx + dz * dz)
+	var step := b.end.y - a.end.y  # >0: b is higher than a
+	var midpoint := Vector3(
+		(maxf(a.position.x, b.position.x) + minf(a.end.x, b.end.x)) / 2.0,
+		0.0,
+		(maxf(a.position.z, b.position.z) + minf(a.end.z, b.end.z)) / 2.0)
+	# A jump-boost pickup sitting on the departure platform raises the apex
+	# AND extends airtime (the player grabs it, then jumps; DOUBLE_JUMP adds a
+	# second impulse near the apex, roughly doubling both). Generous 2.2x
+	# covers DOUBLE_JUMP and SUPER_JUMP without modelling their exact impulse.
+	var boost_mult := 1.0
+	for boost in boosts:
+		if (boost.x >= a.position.x - 1.5 and boost.x <= a.end.x + 1.5
+				and boost.z >= a.position.z - 1.5 and boost.z <= a.end.z + 1.5
+				and boost.y >= a.end.y - 0.5 and boost.y <= a.end.y + 3.0):
+			boost_mult = 2.2
+			break
+	var apex: float = budget["apex"] * boost_mult
+	if step > apex:
+		return _assisted_near(midpoint, assists)
+	var g: float = budget["g"]
+	var vy: float = budget["jump_speed"]
+	var max_speed: float = budget["max_speed"]
+	var disc := vy * vy - 2.0 * g * step
+	var airtime := (vy + sqrt(maxf(0.0, disc))) / g
+	var reach := max_speed * airtime * REACH_MARGIN * boost_mult
+	return gap <= reach or _assisted_near(midpoint, assists)
