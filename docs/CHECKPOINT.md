@@ -246,3 +246,21 @@ push (0 hits at v0.1.0).
   (WIDE_GAP_LIMIT is a conservative flag, not a reach model).
 - Tests: tools/test_difficulty_tuning.py 6/6 GREEN
   (logs/005_tuning_GREEN_r2.log). BUILD_VERIFIED via Godot 4.7.2 headless.
+
+## Probe gravity-aware upgrade (2026-12-13, commit 0b6feae)
+
+- difficulty_probe.gd now reads each level's gravity_scale to compute jump
+  reach/apex (moonwalk gscale=0.35 -> reach 25.7, was fixed 9.0 false
+  positive). Added route-aware BFS (_route_check): start->finish reachability
+  over directed jumpable edges -> UNREACHABLE verdict (kills cross-branch
+  pairwise noise; lock_and_key 4/4 old flags were such pairs). Jump-boost
+  pickups (DOUBLE_JUMP/SUPER_JUMP) on the departure platform scale apex/reach
+  x2.2 (moonwalk high ledge is "too high for one jump"). Old WIDE_GAP hard
+  flag demoted to WIDE_GAP_WARN (informational).
+- KNOWN LIMITATION (docstring): does not model wind/updraft zones, walkable
+  ramps, cannon/portal arcs, or PLANE power-ups -> those levels read
+  UNREACHABLE as a false positive (hint, not verdict).
+- Tests: tools/test_difficulty_tuning.py 13/13 GREEN
+  (logs/005_probe_gravity_GREEN.log). headless_test.tscn RESULT=PASS
+  (logs/005_headless_test.log). probe 60 levels run
+  (logs/005_probe_route_headless.log). BUILD_VERIFIED.
