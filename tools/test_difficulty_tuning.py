@@ -13,10 +13,13 @@ The falls come from feel/tolerance, not (verified) layout:
 NOTE: the geometry probe (tools/difficulty_probe.gd) is heuristic. As of
 R3 (2026-12-13) it scales the jump budget by each level's gravity_scale
 (reach = max_speed * 2 * jump_speed / (gravity * scale), parsed from
-marble.gd), so low-gravity levels no longer emit false WIDE_GAP flags.
-WIDE_GAP is now the hard impossible-gap flag (gap > reach * 0.9); the old
-conservative 6.5 band is WIDE_GAP_WARN. It still cannot certify "no
-impossible gaps" by itself; that needs a Godot run.
+marble.gd), so low-gravity levels no longer emit false flags. The hard
+verdict is UNREACHABLE (route-aware BFS from start to finish); the old
+pairwise WIDE_GAP band is now WIDE_GAP_WARN (informational). As of R2
+(2026-12-13) jump-boost pickups are modelled as a jump_speed multiplier
+(SUPER_JUMP vy x1.85 -> apex x3.42; DOUBLE_JUMP vy x1.71) and Fan counts
+as an assist. It still cannot certify "no impossible gaps" by itself;
+that needs a Godot run.
 
 This test pins the eased constants. It FAILS on the unmodified source (RED)
 and PASSES after the tuning (GREEN). Pure static parse -- no Godot needed.
@@ -86,40 +89,65 @@ def main() -> int:
         fails += 1
     # R3 (user ruling 2026-12-13): the probe used a FIXED 9.0 reach, so
     # low-gravity levels (moonwalk gravity_scale=0.35, real reach ~25.7)
-    # produced false WIDE_GAP flags forever. The probe must scale the jump
-    # budget by the level's actual gravity_scale.
+    # produced false flags forever. The probe must scale the jump budget by
+    # the level's actual gravity_scale. Anchors are falsifiable: each fails
+    # if the corresponding fix is reverted (R2 review code_1: the old string
+    # existence checks passed even with _jump_budget reverted to a constant).
     probe_text = PROBE.read_text(encoding="utf-8")
-    ok = "gravity_scale" in probe_text
-    print("%s probe reads level gravity_scale" % ("PASS" if ok else "FAIL"))
-    if not ok:
-        fails += 1
-    ok = ("jump_speed" in probe_text and "default_gravity" in probe_text
-          and "reach" in probe_text)
-    print("%s probe computes reach from jump_speed/gravity/scale" %
+    # gravity_scale must actually feed the gravity computation.
+    ok = "DEFAULT_GRAVITY_FALLBACK)) * gravity_scale" in probe_text
+    print("%s probe gravity computation multiplies by gravity_scale" %
           ("PASS" if ok else "FAIL"))
     if not ok:
         fails += 1
-    ok = "* REACH_MARGIN" in probe_text
-    print("%s jump reach scaled by REACH_MARGIN (not fixed 6.5)" %
+    # reach must be derived from jump_speed/gravity (airtime formula), not a
+    # fixed constant.
+    ok = ("2.0 * jump_speed / g" in probe_text and "max_speed * airtime" in
+          probe_text)
+    print("%s probe computes reach from jump_speed/gravity airtime" %
           ("PASS" if ok else "FAIL"))
     if not ok:
         fails += 1
-    # R3 (user ruling 2026-12-13): pairwise gap scanning flags cross-branch
-    # platforms as WIDE_GAP (lock_and_key: 4/4 flags were cross-branch). The
-    # probe must do a route-aware BFS from start to finish and only call a
-    # level impossible (UNREACHABLE) when the finish platform is truly not
-    # reachable within the gravity-scaled jump budget.
-    ok = "UNREACHABLE" in probe_text and "_route_check" in probe_text
-    print("%s probe has route-aware BFS (UNREACHABLE verdict)" %
+    # REACH_MARGIN must scale the computed airtime (not a fixed 6.5 band).
+    ok = "airtime * REACH_MARGIN" in probe_text
+    print("%s jump reach scaled by airtime * REACH_MARGIN" %
           ("PASS" if ok else "FAIL"))
     if not ok:
         fails += 1
-    ok = "start_position" in probe_text and "finish" in probe_text
-    print("%s route check uses builder start_position/finish" %
+    # R3: route-aware BFS verdict. _route_check must be CALLED and the BFS
+    # must gate on seen[finish_idx] (not just the word "UNREACHABLE" present).
+    ok = ("_route_check(platforms" in probe_text and "seen[finish_idx]" in
+          probe_text)
+    print("%s probe has route-aware BFS gating on seen[finish_idx]" %
           ("PASS" if ok else "FAIL"))
     if not ok:
         fails += 1
-    total = len(CHECKS) + 7
+    ok = ("builder.start_position" in probe_text and "builder.finish" in
+          probe_text)
+    print("%s route check uses builder.start_position/finish" %
+          ("PASS" if ok else "FAIL"))
+    if not ok:
+        fails += 1
+    # R2 (review code_1): jump-boost must be modelled as a jump_speed
+    # multiplier (SUPER_JUMP 1.85 / DOUBLE_JUMP 1.71), NOT the old flat 2.2x
+    # that under-modelled SUPER_JUMP apex and mis-flagged lead_boots.
+    ok = ("SUPER_JUMP_VY_MULT" in probe_text and "DOUBLE_JUMP_VY_MULT" in
+          probe_text and "vy_mult = SUPER_JUMP_VY_MULT" in probe_text)
+    print("%s probe models jump-boost as vy multiplier (SUPER 1.85/DJ 1.71)" %
+          ("PASS" if ok else "FAIL"))
+    if not ok:
+        fails += 1
+    ok = "boost_mult = 2.2" not in probe_text
+    print("%s old flat 2.2x boost model removed" % ("PASS" if ok else "FAIL"))
+    if not ok:
+        fails += 1
+    # R2 (review code_1): Fan (wind/updraft) must count as an assist, else
+    # updraft_2 read UNREACHABLE (false positive).
+    ok = "node is Fan" in probe_text
+    print("%s Fan counts as a gap assist" % ("PASS" if ok else "FAIL"))
+    if not ok:
+        fails += 1
+    total = len(CHECKS) + 11
     print("RESULT=%s fails=%d/%d" % ("PASS" if fails == 0 else "FAIL",
                                      fails, total))
     return 0 if fails == 0 else 1

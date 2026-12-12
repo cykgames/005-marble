@@ -30,14 +30,17 @@ extends Node
 ##                  reachable from start within the gravity-scaled jump
 ##                  budget. Models: jump reach scaled by the level's
 ##                  gravity_scale, landing-height airtime, jump-boost pickups
-##                  (DOUBLE_JUMP / SUPER_JUMP x2.2), and assist gimmicks
-##                  (cannon/portal/bounce/mover/bridge) near a gap midpoint.
-##                  KNOWN LIMITATION -- does NOT model: wind/updraft zones,
-##                  walkable ramps (slopes), cannon/portal trajectories with
-##                  specific arcs, or PLANE/flight power-ups. Levels using
-##                  those read UNREACHABLE as a false positive (e.g.
-##                  updraft_2, cannonball, night_flight). Treat UNREACHABLE
-##                  as a hint to inspect, not a verdict.
+##                  (SUPER_JUMP vy x1.85 -> apex x3.42; DOUBLE_JUMP vy x1.71),
+##                  and assist gimmicks (cannon/portal/bounce/mover/bridge/
+##                  fan/ramp) near a gap midpoint.
+##                  KNOWN LIMITATION -- does NOT model: wind/updraft Fan zones
+##                  as a trajectory (a Fan near a gap counts as an assist, but
+##                  the lift arc is not simulated), walkable ramps as slopes,
+##                  cannon/portal trajectories with specific arcs, or
+##                  PLANE/flight power-ups. Levels relying on those read
+##                  UNREACHABLE as a false positive (e.g. cannonball,
+##                  night_flight). Treat UNREACHABLE as a hint to inspect,
+##                  not a verdict.
 ##   WIDE_GAP_WARN- pairwise gap beyond the conservative WIDE_GAP_LIMIT (6.5)
 ##                  but within reach: informational only. Pairwise scanning
 ##                  includes cross-branch pairs the player never jumps
@@ -53,6 +56,14 @@ const NARROW_LIMIT := 1.6
 const ASSIST_RADIUS := 5.0
 const PAIR_SCAN := 10.0
 const MARBLE_SRC := "res://player/marble.gd"
+## Jump-boost multipliers, applied to jump_speed (vy) then apex/airtime/reach
+## recomputed from the scaled vy (physically consistent: apex ~ vy^2).
+## SUPER_JUMP multiplies jump_speed by super_jump_scale (game.gd:22 = 1.85)
+## -> apex x3.42. DOUBLE_JUMP grants a second mid-air jump -> effective vy
+## x1.71 (apex ~x2.9, generous on airtime). R2 review (code_1): the old flat
+## 2.2x under-modelled SUPER_JUMP apex and mis-flagged lead_boots UNREACHABLE.
+const SUPER_JUMP_VY_MULT := 1.85
+const DOUBLE_JUMP_VY_MULT := 1.71
 const DEFAULT_GRAVITY_FALLBACK := 20.0
 const JUMP_SPEED_FALLBACK := 7.5
 const MAX_SPEED_FALLBACK := 12.0
@@ -81,11 +92,12 @@ func _probe_level(index: int) -> void:
 	var finish_pos: Vector3 = builder.finish.global_position if builder.finish != null else Vector3.ZERO
 	# Jump-boost pickups (DOUBLE_JUMP / SUPER_JUMP) extend the apex; the probe
 	# must model them or levels that route through a boost read UNREACHABLE
-	# (moonwalk: the high ledge is explicitly "too high for one jump").
-	var boosts: Array[Vector3] = []
+	# (moonwalk: the high ledge is explicitly "too high for one jump"). Store
+	# the kind too: SUPER_JUMP and DOUBLE_JUMP need different vy multipliers.
+	var boosts: Array = []
 	for pickup in builder.pickups:
 		if pickup.kind == PowerUps.Kind.DOUBLE_JUMP or pickup.kind == PowerUps.Kind.SUPER_JUMP:
-			boosts.append(pickup.global_position)
+			boosts.append({"pos": pickup.global_position, "kind": pickup.kind})
 	var flags := _analyse(def, platforms, assists, budget, start_pos, finish_pos, boosts)
 	print("[PROBE] level=%02d id=%s platforms=%d assists=%d flags=%d gscale=%.2f reach=%.1f" % [
 		index, def.id, platforms.size(), assists.size(), flags.size(),
@@ -210,7 +222,7 @@ func _collect_assists(builder: LevelBuilder) -> Array:
 	for node in _walk_nodes(builder.root):
 		if node is BoostPad or node is BouncePad or node is Conveyor \
 				or node is Mover or node is CrumbleTile or node is Bridge \
-				or node is FloorButton or node is Cannon:
+				or node is FloorButton or node is Cannon or node is Fan:
 			out.append(node.global_position)
 		# Ramps are steep static boxes; a ramp near a gap is an assist.
 		if node is CollisionShape3D and (node as CollisionShape3D).shape is BoxShape3D:
@@ -363,24 +375,29 @@ func _jumpable(a: AABB, b: AABB, assists: Array, budget: Dictionary,
 		(maxf(a.position.x, b.position.x) + minf(a.end.x, b.end.x)) / 2.0,
 		0.0,
 		(maxf(a.position.z, b.position.z) + minf(a.end.z, b.end.z)) / 2.0)
-	# A jump-boost pickup sitting on the departure platform raises the apex
-	# AND extends airtime (the player grabs it, then jumps; DOUBLE_JUMP adds a
-	# second impulse near the apex, roughly doubling both). Generous 2.2x
-	# covers DOUBLE_JUMP and SUPER_JUMP without modelling their exact impulse.
-	var boost_mult := 1.0
+	# A jump-boost pickup on the departure platform scales the jump. Model it
+	# as a jump_speed multiplier on vy, then recompute apex / airtime / reach
+	# from the scaled vy so the model is physically consistent (apex ~ vy^2,
+	# airtime ~ vy). SUPER_JUMP multiplies jump_speed by super_jump_scale
+	# (game.gd:22 = 1.85) -> apex x3.42. DOUBLE_JUMP grants a second mid-air
+	# jump -> effective vy x1.71. The old flat 2.2x under-modelled SUPER_JUMP
+	# apex and mis-flagged lead_boots UNREACHABLE (R2 review code_1).
+	var vy_mult := 1.0
 	for boost in boosts:
-		if (boost.x >= a.position.x - 1.5 and boost.x <= a.end.x + 1.5
-				and boost.z >= a.position.z - 1.5 and boost.z <= a.end.z + 1.5
-				and boost.y >= a.end.y - 0.5 and boost.y <= a.end.y + 3.0):
-			boost_mult = 2.2
+		var bp: Vector3 = boost["pos"]
+		if (bp.x >= a.position.x - 1.5 and bp.x <= a.end.x + 1.5
+				and bp.z >= a.position.z - 1.5 and bp.z <= a.end.z + 1.5
+				and bp.y >= a.end.y - 0.5 and bp.y <= a.end.y + 3.0):
+			vy_mult = SUPER_JUMP_VY_MULT if boost["kind"] == PowerUps.Kind.SUPER_JUMP \
+					else DOUBLE_JUMP_VY_MULT
 			break
-	var apex: float = budget["apex"] * boost_mult
+	var g: float = budget["g"]
+	var vy: float = budget["jump_speed"] * vy_mult
+	var apex: float = vy * vy / (2.0 * g)
 	if step > apex:
 		return _assisted_near(midpoint, assists)
-	var g: float = budget["g"]
-	var vy: float = budget["jump_speed"]
 	var max_speed: float = budget["max_speed"]
 	var disc := vy * vy - 2.0 * g * step
 	var airtime := (vy + sqrt(maxf(0.0, disc))) / g
-	var reach := max_speed * airtime * REACH_MARGIN * boost_mult
+	var reach := max_speed * airtime * REACH_MARGIN
 	return gap <= reach or _assisted_near(midpoint, assists)
