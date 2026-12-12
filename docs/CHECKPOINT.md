@@ -264,3 +264,12 @@ push (0 hits at v0.1.0).
   (logs/005_probe_gravity_GREEN.log). headless_test.tscn RESULT=PASS
   (logs/005_headless_test.log). probe 60 levels run
   (logs/005_probe_route_headless.log). BUILD_VERIFIED.
+
+
+## R2 評審修復（2026-12-13，commit 912aa2a）
+- code_1 R2 FAIL（probe boost 建模）已修：jump-boost 改物理一致 vy 倍率
+  （SUPER_JUMP x1.85 / DOUBLE_JUMP x1.71，apex/airtime/reach 從 scaled vy 重算）；
+  Fan 加入 assists；test_difficulty_tuning.py 斷言強化 17/17 GREEN。
+- headless 驗證 logs/005_probe_r2fix_headless.log：lead_boots + medley 轉綠；
+  剩餘 8 關 UNREACHABLE 全屬未建模機制（cannon/portal/PLANE/flight/parasol/wind），
+  KNOWN LIMITATION 已文件化。無真不可通關關卡。
