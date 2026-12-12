@@ -236,3 +236,13 @@ push (0 hits at v0.1.0).
   pause, 04 resume, 06 back pause, 07 back resume),
   artifacts/release_verify_20261120_223242 / _224536 / _230046,
   probe log artifacts/tmp/probe_pause_005.log.
+
+## Difficulty review-fix round (2026-12-12, commit 751974b)
+
+- max_speed 11.5 -> 12.0 (gap=9.0 now reachable; test cap <=12.0).
+- game_camera.gd: MAX_FOLLOW_YAW_RATE=2.0 clamps auto-follow yaw delta
+  (was up to ~287 deg/s, motion-sickness risk).
+- difficulty_probe.gd / test_difficulty_tuning.py docstrings made honest
+  (WIDE_GAP_LIMIT is a conservative flag, not a reach model).
+- Tests: tools/test_difficulty_tuning.py 6/6 GREEN
+  (logs/005_tuning_GREEN_r2.log). BUILD_VERIFIED via Godot 4.7.2 headless.
