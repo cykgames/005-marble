@@ -17,7 +17,11 @@ extends Node
 ##
 ## Jump budget facts (player/marble.gd + project gravity 20):
 ##   jump_speed 7.5 -> airtime 0.75 s, apex ~1.4 units.
-##   max_speed 13   -> flat jump reach ~9.75 units; at a sane 8 m/s ~6.0.
+##   max_speed 12.0 -> flat jump reach ~9.0 units; at a sane 8 m/s ~6.0.
+##   WIDE_GAP_LIMIT 6.5 is deliberately conservative: it flags gaps that need
+##   near-full speed. Gaps up to the ~9.0 reach are still jumpable; only a gap
+##   beyond the reach (with no bridge/ramp assist) is truly impossible. Re-run
+##   this probe whenever max_speed changes -- the limit does NOT auto-track it.
 ##
 ## Exit code 0 = probe ran; flags are evidence, not failures.
 

@@ -2,17 +2,23 @@
 """RED/GREEN gate for 005-marble difficulty easing (cykgames, 2026-12-12).
 
 User complaint: "滾球遊戲難度太高，一定會掉落" (too hard, you always fall).
-Geometry probe (tools/difficulty_probe.gd, 60/60 levels) found NO impossible
-gaps -- every WIDE_GAP flag was a false positive (mid-platform, rotated AABB,
-or bridge assist). So the falls come from feel/tolerance, not layout:
+The falls come from feel/tolerance, not (verified) layout:
 
   - max_speed 13 m/s on 6-wide platforms = 0.46 s to cross, brutal on phone
+    -> eased to 12.0; flat-jump reach 12.0 x 0.75 s = 9.0 still clears the
+       widest authored gaps, so easing speed does not create impossible gaps
   - coyote_time 0.12 s and jump_buffer 0.14 s are tight for touch
-  - air_push 2.2 gives weak mid-air recovery
   - camera follow_rate 1.5 / cone 110 deg lags behind, causing mis-steer
+
+NOTE: the geometry probe (tools/difficulty_probe.gd) is heuristic and emits
+false WIDE_GAP flags (mid-platform, rotated AABB, (0,0) midpoints). It cannot
+by itself certify "no impossible gaps"; that needs a Godot run (BUILD_UNVERIFIED
+on this box). WIDE_GAP_LIMIT is a conservative flag, not a reach model.
 
 This test pins the eased constants. It FAILS on the unmodified source (RED)
 and PASSES after the tuning (GREEN). Pure static parse -- no Godot needed.
+The air_push check is a regression guard (air_push is already 8.0, far above
+the 2.8 floor), NOT an easing target -- it was never 2.2.
 """
 import re
 import sys

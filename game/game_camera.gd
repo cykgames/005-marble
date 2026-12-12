@@ -30,6 +30,11 @@ extends Camera3D
 ## 2026-12-12 difficulty easing: 110 -> 130 deg. A wider cone keeps the marble
 ## in view through turns instead of letting it slip out and off an edge.
 @export_range(0.0, 180.0, 1.0, "radians_as_degrees") var follow_cone: float = deg_to_rad(130.0)
+## Cap on how fast auto-follow may swing the view (rad/s). A 130 deg cone with
+## follow_rate 2.2 can snap ~287 deg/s -- enough to induce motion sickness on a
+## phone. ~2.0 rad/s (~115 deg/s) keeps the swing comfortable while still
+## catching the marble through turns.
+const MAX_FOLLOW_YAW_RATE := 2.0
 
 @export_group("Feel")
 ## Portrait pass: the phone screen is tall and narrow, so a 70 deg vertical FOV
@@ -128,7 +133,8 @@ func _auto_follow(delta: float) -> void:
 	var difference := wrapf(heading - yaw, -PI, PI)
 	if absf(difference) > follow_cone:
 		return
-	yaw += difference * minf(1.0, follow_rate * delta) * clampf(speed / 8.0, 0.0, 1.0)
+	var step := difference * minf(1.0, follow_rate * delta) * clampf(speed / 8.0, 0.0, 1.0)
+	yaw += clampf(step, -MAX_FOLLOW_YAW_RATE * delta, MAX_FOLLOW_YAW_RATE * delta)
 
 
 func _place(delta: float) -> void:

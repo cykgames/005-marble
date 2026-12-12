@@ -58,10 +58,12 @@ const SWIM_INTERVAL := 0.28
 ## The same push in the air, where torque does nothing. This is the air control.
 @export var air_push: float = 8.0
 ## Input stops adding speed past this. Ramps, pads and gravity can still exceed it.
-## 2026-12-12 difficulty easing: 13 -> 11.5. On 6-wide platforms 13 m/s is a
-## 0.46 s crossing -- brutal on a phone. 11.5 keeps the marble fast but gives
-## a beat more reaction time. Ramps/pads still exceed it, so speed runs survive.
-@export var max_speed: float = 11.5
+## 2026-12-12 difficulty easing: 13 -> 12.0. On 6-wide platforms 13 m/s is a
+## 0.46 s crossing -- brutal on a phone. 12.0 keeps the marble fast but gives
+## a beat more reaction time, and flat-jump reach (12.0 x 0.75 s airtime = 9.0)
+## still clears the widest authored gaps. Ramps/pads still exceed it, so speed
+## runs survive.
+@export var max_speed: float = 12.0
 
 @export_group("Jumping")
 ## Take-off speed. Against a gravity of 20 the apex is ~1.4 units, which is
