@@ -20,12 +20,16 @@ extends Camera3D
 @export var auto_follow: bool = true
 ## How eagerly the view swings behind the marble. Deliberately lazy: a camera
 ## that snaps to the velocity makes a sideways roll spiral.
-@export var follow_rate: float = 1.5
+## 2026-12-12 difficulty easing: 1.5 -> 2.2. A lagging camera makes the player
+## steer into a wall they cannot see yet; snappier follow = fewer cheap falls.
+@export var follow_rate: float = 2.2
 ## Seconds after a manual turn before auto follow resumes.
 @export var manual_hold: float = 0.9
 ## Travel more than this far off the view axis is left alone, so rolling back
 ## toward the camera does not spin the world round.
-@export_range(0.0, 180.0, 1.0, "radians_as_degrees") var follow_cone: float = deg_to_rad(110.0)
+## 2026-12-12 difficulty easing: 110 -> 130 deg. A wider cone keeps the marble
+## in view through turns instead of letting it slip out and off an edge.
+@export_range(0.0, 180.0, 1.0, "radians_as_degrees") var follow_cone: float = deg_to_rad(130.0)
 
 @export_group("Feel")
 ## Portrait pass: the phone screen is tall and narrow, so a 70 deg vertical FOV

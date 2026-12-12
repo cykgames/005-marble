@@ -58,16 +58,23 @@ const SWIM_INTERVAL := 0.28
 ## The same push in the air, where torque does nothing. This is the air control.
 @export var air_push: float = 8.0
 ## Input stops adding speed past this. Ramps, pads and gravity can still exceed it.
-@export var max_speed: float = 13.0
+## 2026-12-12 difficulty easing: 13 -> 11.5. On 6-wide platforms 13 m/s is a
+## 0.46 s crossing -- brutal on a phone. 11.5 keeps the marble fast but gives
+## a beat more reaction time. Ramps/pads still exceed it, so speed runs survive.
+@export var max_speed: float = 11.5
 
 @export_group("Jumping")
 ## Take-off speed. Against a gravity of 20 the apex is ~1.4 units, which is
 ## what every step and gap in the levels is measured against.
 @export var jump_speed: float = 7.5
 ## Grace period after rolling off an edge in which a jump still counts.
-@export var coyote_time: float = 0.12
+## 2026-12-12 difficulty easing: 0.12 -> 0.20. Touch input lands late; a
+## slightly longer coyote window stops "I jumped, why did I fall" moments.
+@export var coyote_time: float = 0.20
 ## How long an early jump press is remembered before landing.
-@export var jump_buffer_time: float = 0.14
+## 2026-12-12 difficulty easing: 0.14 -> 0.22. Same reason as coyote: forgiving
+## on touch, invisible to a skilled player.
+@export var jump_buffer_time: float = 0.22
 
 ## Hands the marble to the player. Off during the countdown and after the finish.
 var control_enabled: bool = false
