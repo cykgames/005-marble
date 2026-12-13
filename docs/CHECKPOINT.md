@@ -307,7 +307,7 @@ cykgames expand wave 1（games_expand_20261213）。6 批判者 + 6 審核者，
 - 觸控控制語義未變（左半屏拖曳滾球）。CameraRig 不適用（005 自有控制）。
 - 🔴 未 push。BUILD_VERIFIED。
 
-## W1x 關卡擴充×5（2026-12-13，working tree，未 commit）
+## W1x 關卡擴充×5（2026-12-13，commit `ced3f51` + `.uid` hygiene `5aca2ee`，🔴 未 push）
 cykgames expand wave 1 follow-up（games_expand_20261213）。
 
 ### 關卡 240 → 300（×5）
@@ -318,5 +318,7 @@ cykgames expand wave 1 follow-up（games_expand_20261213）。
 
 ### 驗證
 - tools/test_difficulty_tuning.py 24 項含數量斷言（RED 6 fail → GREEN 24/24）。
-- Godot 4.7.2 headless：probe 300 關、boot --quit-after 180。
-- 🔴 未 commit、未 push。
+- Godot 4.7.2 headless：probe 300 關（新 60 關 0 UNREACHABLE/0 NARROW，舊 240 flags 與 baseline 零差異）、boot --quit-after 180 0 errors。
+- 評審：6 批判者 6/6 PASS（0 blockers）+ 6 審核者 6/6 PASS（0 blockers），票數檔 `D:\cykagent-artifacts\games_expand_20261213\logs\W1x_critique_*.md` / `W1x_review_*.md`。
+- 非阻塞記錄：S1 章首次開啟同步編譯 48 scripts（2.9-4.4s，W1 既有機制放大、非 W1x 引入）；O1 全破存檔於 mid-order 插入後需重打 gw_37-48 才解鎖後續章（存檔 id-keyed、無資料遺失）；regen docstring drift（僅註解行）。
+- 🔴 未 push。BUILD_VERIFIED。
