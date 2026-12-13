@@ -322,3 +322,9 @@ cykgames expand wave 1 follow-up（games_expand_20261213）。
 - 評審：6 批判者 6/6 PASS（0 blockers）+ 6 審核者 6/6 PASS（0 blockers），票數檔 `D:\cykagent-artifacts\games_expand_20261213\logs\W1x_critique_*.md` / `W1x_review_*.md`。
 - 非阻塞記錄：S1 章首次開啟同步編譯 48 scripts（2.9-4.4s，W1 既有機制放大、非 W1x 引入）；O1 全破存檔於 mid-order 插入後需重打 gw_37-48 才解鎖後續章（存檔 id-keyed、無資料遺失）；regen docstring drift（僅註解行）。
 - 🔴 未 push。BUILD_VERIFIED。
+
+
+## W4 波次狀態（games_expand_20261213，2026-12-13）
+
+- W4（006-tomb 墓室×5 + 音樂）已收斂 6/6 全 PASS，HEAD `4a0bb22`，🔴 未 push。
+- 本 repo 無 W4 改動；W5 全線收尾 wave 待執行（畫面細緻化 + 整合測試 + 最終評審）。
