@@ -73,6 +73,8 @@ var _lamp: OmniLight3D = null
 var _lit: bool = true
 var _light_tween: Tween
 var _wind_streaks: CPUParticles3D = null
+## Trail sparkles behind a fast marble, and the biome sheen shell on it.
+var _sparkles: CPUParticles3D = null
 ## Gravity on the marble before the plane has its say.
 var _gravity: float = 1.0
 ## The wing flown over the marble while that power-up runs.
@@ -107,6 +109,8 @@ func _ready() -> void:
 		_build_night()
 	if _level.wind != Vector3.ZERO:
 		_build_wind()
+	_build_marble_sheen()
+	_build_trail_sparkles()
 	_hud.setup(GameState.current_level + 1, _level, _builder.gems.size(),
 		GameState.best_time(_level))
 	_hud.set_secret(GameState.has_secret(_level))
@@ -188,6 +192,13 @@ func _process(delta: float) -> void:
 	if _wind_streaks != null:
 		_wind_streaks.global_position = _marble.global_position + Vector3.UP * 2.0 \
 			- _level.wind.normalized() * 9.0
+	if _sparkles != null:
+		# Sparkles only while rolling fast on the ground: a trail in mid-air
+		# reads as a bug, and at rest they would just sit under the marble.
+		_sparkles.global_position = _marble.global_position
+		var roll_speed := Vector2(_marble.linear_velocity.x,
+			_marble.linear_velocity.z).length()
+		_sparkles.emitting = _marble.grounded and roll_speed > 7.0
 	for kind in Hud.EFFECT_KINDS:
 		_hud.set_effect(kind, minf(1.0, _effects.get(kind, 0.0) / PowerUps.duration(kind)))
 
@@ -553,6 +564,56 @@ func _build_wind() -> void:
 	streaks.top_level = true
 	add_child(streaks)
 	_wind_streaks = streaks
+
+
+# --- Visual accents -----------------------------------------------------------
+
+
+## A faint additive shell over the marble, tinted per biome. Purely cosmetic:
+## no collision shape, and the skin's own material is left untouched.
+func _build_marble_sheen() -> void:
+	var biome := _level.biome
+	if biome.sheen_color.a <= 0.0:
+		return
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.54
+	sphere.height = 1.08
+	sphere.radial_segments = 24
+	sphere.rings = 12
+	var shell := Mats.mesh(sphere, Mats.ghost(biome.sheen_color, biome.sheen_alpha))
+	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_marble.add_child(shell)
+
+
+## Small sparkles trailing a fast-rolling marble, tinted by the biome accent.
+## One low-count system (20 particles), off unless the marble rolls fast.
+func _build_trail_sparkles() -> void:
+	var biome := _level.biome
+	if not biome.accent_on:
+		return
+	var sparkles := CPUParticles3D.new()
+	sparkles.amount = 20
+	sparkles.lifetime = 0.45
+	sparkles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	sparkles.emission_sphere_radius = 0.45
+	sparkles.direction = Vector3.UP
+	sparkles.spread = 60.0
+	sparkles.gravity = Vector3(0.0, -4.0, 0.0)
+	sparkles.initial_velocity_min = 0.6
+	sparkles.initial_velocity_max = 1.8
+	sparkles.scale_amount_min = 0.5
+	sparkles.scale_amount_max = 1.0
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.08, 0.08)
+	sparkles.mesh = quad
+	sparkles.material_override = Mats.ghost(biome.accent_color,
+		clampf(0.25 + biome.accent_energy * 0.2, 0.0, 0.6))
+	# Top level: sparkles are emitted in world space and stay behind as the
+	# marble rolls on.
+	sparkles.top_level = true
+	sparkles.emitting = false
+	add_child(sparkles)
+	_sparkles = sparkles
 
 
 # --- Cheats -----------------------------------------------------------------

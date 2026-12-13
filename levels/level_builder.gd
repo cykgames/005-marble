@@ -58,6 +58,7 @@ var bounds := AABB()
 var _biome: Biome
 var _materials: Dictionary[int, ShaderMaterial] = {}
 var _moving_material: ShaderMaterial
+var _trim_material: StandardMaterial3D = null
 var _grip: PhysicsMaterial
 var _has_bounds: bool = false
 ## Every fixed box in the level is a shape on this one body. The physics engine
@@ -73,15 +74,21 @@ func _init(parent: Node3D, biome: Biome) -> void:
 	root.add_child(_static)
 	_materials[Surface.FLOOR] = _surface_material(
 		biome.ground_color.darkened(0.12), biome.ground_color.lightened(0.06),
-		biome.ground_color.darkened(0.55))
+		biome.ground_color.darkened(0.55),
+		biome.ground_roughness, biome.ground_metallic)
 	_materials[Surface.WALL] = _surface_material(
-		biome.rock_color, biome.rock_color.lightened(0.1), biome.rock_color.darkened(0.35))
+		biome.rock_color, biome.rock_color.lightened(0.1), biome.rock_color.darkened(0.35),
+		biome.wall_roughness, biome.wall_metallic)
 	_materials[Surface.ICE] = _surface_material(
 		ICE_COLOR, ICE_COLOR.lightened(0.35), ICE_COLOR.darkened(0.3), 0.08, 0.3)
 	_moving_material = _surface_material(
 		biome.foliage_color.lightened(0.15), biome.foliage_color.lightened(0.35),
 		biome.foliage_color.darkened(0.4))
 	_moving_material.set_shader_parameter(&"local_space", true)
+	if biome.accent_on:
+		# One shared material for every kerb trim in the level: a thin emissive
+		# strip along the top of each wall, so platform edges read at a glance.
+		_trim_material = Mats.glow(biome.accent_color, biome.accent_energy)
 	_grip = PhysicsMaterial.new()
 	_grip.friction = 1.0
 	_static.physics_material_override = _grip
@@ -146,6 +153,14 @@ func wall(from: Vector3, to: Vector3, height: float = 0.7, thickness: float = 0.
 	var body := box((from + to) / 2.0 + Vector3.UP * height / 2.0,
 		Vector3(thickness, height, run.length() + thickness), Surface.WALL)
 	body.rotation.y = atan2(run.x, run.z)
+	if _trim_material != null:
+		# A thin emissive strip along the top edge. Visual only: no collision
+		# shape, so the difficulty probe and the physics never see it.
+		var trim := BoxMesh.new()
+		trim.size = Vector3(thickness * 0.55, 0.05, run.length() + thickness * 0.9)
+		var strip := Mats.mesh(trim, _trim_material, Vector3(0.0, height / 2.0 + 0.02, 0.0))
+		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		body.add_child(strip)
 	return body
 
 
@@ -511,13 +526,16 @@ func scenery(seed_value: int = 1) -> void:
 		pos.y = bounds.position.y - 1.0 - rng.randf() * 5.0
 		if index % 3 == 2:
 			# Crystal shard: a tall cone catching the light (a cylinder with
-			# a zero top radius; Godot 4 has no ConeMesh class).
+			# a zero top radius; Godot 4 has no ConeMesh class). With an accent
+			# the shards carry the biome's glow colour instead of the foliage.
 			var cone := CylinderMesh.new()
 			cone.top_radius = 0.0
 			cone.bottom_radius = 0.35 + rng.randf() * 0.4
 			cone.height = 1.6 + rng.randf() * 2.4
+			var shard_color := _biome.accent_color if _biome.accent_on \
+				else _biome.foliage_color.lightened(0.25)
 			var shard := Mats.mesh(cone,
-				Mats.glow(_biome.foliage_color.lightened(0.25), 0.5), pos)
+				Mats.glow(shard_color.lightened(0.25), 0.5 + _biome.accent_energy * 0.3), pos)
 			shard.rotation = Vector3(rng.randf() * 0.3, rng.randf() * TAU, rng.randf() * 0.3)
 			root.add_child(shard)
 		else:
@@ -541,9 +559,10 @@ func scenery(seed_value: int = 1) -> void:
 				canopy = spike
 			root.add_child(Mats.mesh(canopy, flora_mat,
 				pos + Vector3.UP * (trunk.height + 0.4)))
-	# Ambient motes: one small system drifting over the whole level.
+	# Ambient motes: one small system drifting over the whole level. The tint
+	# and count are the biome's; the default keeps the old foliage-tinted drift.
 	var motes := CPUParticles3D.new()
-	motes.amount = 24
+	motes.amount = clampi(_biome.mote_amount, 1, 64)
 	motes.lifetime = 7.0
 	motes.preprocess = 7.0
 	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -559,7 +578,9 @@ func scenery(seed_value: int = 1) -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	motes.mesh = quad
-	motes.material_override = Mats.ghost(_biome.foliage_color.lightened(0.45), 0.3)
+	var mote_tint := _biome.mote_color if _biome.mote_color.a > 0.0 \
+		else _biome.foliage_color.lightened(0.45)
+	motes.material_override = Mats.ghost(mote_tint, 0.3)
 	root.add_child(motes)
 
 

@@ -328,3 +328,39 @@ cykgames expand wave 1 follow-up（games_expand_20261213）。
 
 - W4（006-tomb 墓室×5 + 音樂）已收斂 6/6 全 PASS，HEAD `4a0bb22`，🔴 未 push。
 - 本 repo 無 W4 改動；W5 全線收尾 wave 待執行（畫面細緻化 + 整合測試 + 最終評審）。
+
+## W5A 畫面細緻化（2026-12-13，🔴 未 push）
+
+cykgames expand wave 5（games_expand_20261213）。純視覺：無物理/觸控/關卡/相機改動。
+
+### 新增（全部 data-driven，biome 可調）
+- `world/biome.gd`：新 export 欄位（預設值 = 舊行為）：`sun_energy`（0.85，
+  apply() 寫入 sun）、地面/牆面 roughness+metallic、`accent_color/energy`
+  （alpha 0 = 全關）、`mote_color/amount`、`sheen_color/alpha`。
+- `levels/level_builder.gd`：FLOOR/WALL 表面材質改用 biome roughness/metallic；
+  `wall()` 頂緣加 emissive trim 細條（共用材質、無碰撞、probe 看不見）；
+  scenery 水晶 shard 用 accent 色、motes 用 biome mote_color/amount（clamp ≤64）。
+- `game/game.gd`：marble 加 biome 色 additive sheen shell（半徑 0.54、無碰撞、
+  不动 skin 材質）；trail sparkles（CPUParticles3D ×20，僅地面滾速 >7 發射，
+  top_level world-space）。
+- `gimmicks/water_zone.gd`：入水 one-shot splash（×24，reuse 不 mid-run 配置）。
+- 15 個 biome .tres 各加 11 行調參（foundry/glasshouse/tundra 低 roughness+
+  metallic 光澤感；ember/aurora accent_energy 1.0；aurora motes 44 為最大值）。
+
+### 預算
+- 每 emitter <64 particles（motes ≤44、sparkles 20、splash 24、burst 既有 18）。
+- 全 StandardMaterial3D/ghost + CPUParticles3D；每關新增 draw calls：trim（每
+  wall 1 共享材質）+ sheen 1 + sparkles 1（靜止時 emitting=false）。
+
+### 驗證（Godot 4.7.2 headless，logs 在 D:\cykagent-artifacts\games_expand_20261213\logs\）
+- `W5A_005_tuning.log`：test_difficulty_tuning.py 24/24 GREEN。
+- `W5A_005_boot.log`：main scene boot --quit-after 180，0 script errors
+  （僅既有 ObjectDB leak warning，與 W1x 相同）。注意：本 repo 無 Main.tscn，
+  main scene 為 res://ui/main_menu.tscn。
+- `W5A_005_probe.log`：300 關 probe，[PROBE] 行與 W1x_probe300.log baseline
+  **逐行 identical**（2628/2628；8 UNREACHABLE 同屬未建模機制 KNOWN LIMITATION、
+  28 NARROW 同 baseline）。
+- `W5A_005_headless.log`：headless_test.tscn RESULT=PASS（finish 9.60s、10/10
+  gems，與既往一致），0 script errors。
+- 觸控語義（左半屏拖曳）、ball 物理、gravity_scale、max_speed、coyote/buffer、
+  300 關、level defs、game_camera.gd：全部未動。
