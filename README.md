@@ -5,7 +5,7 @@
 **Platform:** Android arm64
 **Status:** playable MVP — headless + on-device verified 2026-11-15.
 
-Torque-driven physics marble, 60 procedurally built floating courses, gems,
+Torque-driven physics marble, 300 procedurally built floating courses, gems,
 checkpoints, power-ups, hidden collectibles. Base:
 [kaushalmeena/marble-runner](https://github.com/kaushalmeena/marble-runner)
 (MIT @ `22ec906`), adapted for Android touch. See [CREDITS.md](CREDITS.md).
@@ -75,7 +75,8 @@ ruled-out alternatives). Base repo docs `docs/architecture.md` /
 - **Key files**: `player/marble.gd` (torque physics, untouched),
   `ui/touch_controls.gd` (floating stick + JUMP, untouched),
   `game/game.gd` / `game/game_camera.gd` (mouse paths removed),
-  `levels/defs/*.gd` (60 course definitions), `world/` (LevelBuilder,
+  `levels/defs/*.gd` (300 course definitions: 60 hand-written + 240 generated),
+  `world/` (LevelBuilder,
   shaders), `autoload/` (GameState / SceneManager / LevelCatalog),
   `ui/main_menu.gd` (title screen), `tools/headless_test.*` (bot).
 - **Device reproduce** (placeholders — real device facts stay out of this repo):

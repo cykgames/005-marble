@@ -65,23 +65,25 @@ const SCRIPTS: Array[GDScript] = [
 	preload("res://levels/defs/grand_tour.gd"),
 ]
 
-## Generated chapters (tools/gen_levels.py): five chapters of 36 levels each,
+## Generated chapters (tools/gen_levels.py): five chapters of 48 levels each,
 ## files named <prefix>_<nn>.gd. Order here is the unlock order.
 const GENERATED_PREFIXES: Array[String] = ["gw", "vd", "ef", "tr", "av"]
-const GENERATED_PER_CHAPTER := 36
+const GENERATED_PER_CHAPTER := 48
 
 ## Levels shown per page of the level select, and what each page is called.
 const PAGE_SIZE := 12
 const PAGE_TITLES: Array[String] = [
 	"SKY COURSES", "FAR SIDE", "NIGHT SHIFT", "STORM PEAK", "GRAND TOUR",
-	"GLASSWORKS I", "GLASSWORKS II", "GLASSWORKS III",
+	"GLASSWORKS I", "GLASSWORKS II", "GLASSWORKS III", "GLASSWORKS IV",
 	"VERDANT DEEP I", "VERDANT DEEP II", "VERDANT DEEP III",
+	"VERDANT DEEP IV",
 	"EMBER FOUNDRY I", "EMBER FOUNDRY II", "EMBER FOUNDRY III",
-	"TIDAL REEF I", "TIDAL REEF II", "TIDAL REEF III",
-	"AURORA VEIL I", "AURORA VEIL II", "AURORA VEIL III"]
+	"EMBER FOUNDRY IV",
+	"TIDAL REEF I", "TIDAL REEF II", "TIDAL REEF III", "TIDAL REEF IV",
+	"AURORA VEIL I", "AURORA VEIL II", "AURORA VEIL III", "AURORA VEIL IV"]
 
 ## Lazy loading (P-B1). The 60 hand-written defs stay as preload() constants,
-## so they cost nothing extra. The 180 generated defs are load()ed one chapter
+## so they cost nothing extra. The 240 generated defs are load()ed one chapter
 ## at a time, the first time a level from that chapter is asked for, and each
 ## instantiated LevelDef is cached. count() is pure arithmetic, so the main
 ## menu can show progress and the "Continue" button without compiling a single
@@ -103,7 +105,7 @@ static func _chapter_of(index: int) -> String:
 	return GENERATED_PREFIXES[g / GENERATED_PER_CHAPTER]
 
 
-## Load (once) and cache the 36 scripts of one generated chapter.
+## Load (once) and cache the 48 scripts of one generated chapter.
 static func _chapter(prefix: String) -> Array[GDScript]:
 	if not _chapter_scripts.has(prefix):
 		var scripts: Array[GDScript] = []

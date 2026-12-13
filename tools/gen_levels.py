@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Deterministic level generator for 005-marble (cykgames, 2026-12-13).
 
-Composes Trail-based level defs into five new chapters (36 levels each,
-180 new levels total). Every level is a sequence of validated segment
+Composes Trail-based level defs into five new chapters (48 levels each,
+240 new levels total). Every level is a sequence of validated segment
 recipes built from Trail primitives whose geometry stays inside the
 difficulty probe's jump budget:
 
@@ -13,6 +13,13 @@ difficulty probe's jump budget:
 
 Run:  python tools/gen_levels.py [--out levels/defs] [--dry-run]
 Deterministic: fixed seeds per chapter, no wall-clock or dict-order input.
+
+NOTE (W1x 2026-12-13): the per-level `##` docstring embeds the chapter
+total (LEVELS_PER_CHAPTER). Regenerating after changing that constant
+rewrites the docstring line of every pre-existing def (comment-only, no
+gameplay change). The original 180 defs (indices 1-36) were kept
+byte-identical by restoring them via git checkout after the 36->48
+expansion; only levels 37-48 are new output.
 """
 from __future__ import annotations
 
@@ -91,12 +98,12 @@ CHAPTERS = [
     },
 ]
 
-LEVELS_PER_CHAPTER = 36
+LEVELS_PER_CHAPTER = 48
 
 # Per-chapter starting tier offset (P-B1 difficulty smoothing). The old curve
 # reset every chapter to tier 0, so the hardest Tidal Reef tier was followed by
 # Glassworks_01 back at tier 0 -- a sawtooth. Offsetting later chapters up one
-# step keeps the overall ramp monotone-ish across all 240 while every chapter
+# step keeps the overall ramp monotone-ish across all 300 while every chapter
 # still ramps 0->1->2 internally (except the Aurora Veil finale, which starts
 # at the top). Tier 2 stays inside the same guardrails (gaps<=4, steps<=1), so
 # this is harder, never impossible.
@@ -449,7 +456,7 @@ def _title_for(names: list[str], adjectives: list[str], index: int,
                 used.add(cand)
                 return cand
     # Exhausted: numbered variant of the top noun (should not happen in a
-    # 36-level chapter with ~10 nouns x 6 adjectives).
+    # 48-level chapter with ~10 nouns x 6 adjectives).
     noun = ranking[0] if ranking else "Lane"
     cand = f"{adjectives[index % len(adjectives)]} {noun} {len(used)}"
     used.add(cand)

@@ -12,7 +12,7 @@ extends Node3D
 ## is now deferred PAST the first frame with `await get_tree().process_frame`
 ## (call_deferred is NOT enough: it drains in the first iteration's idle flush
 ## BEFORE the first draw). It then compiles ONLY the frontier level's own
-## script -- never the whole 36-script chapter via LevelCatalog.at() -- so the
+## script -- never the whole 48-script chapter via LevelCatalog.at() -- so the
 ## deferred build is a single script compile plus the geometry build, spread
 ## over two frames. The menu's first frame draws with the gradient sky only,
 ## for every save state.
@@ -79,7 +79,7 @@ func _build_after_first_frame() -> void:
 ## The LevelDef to orbit. Hand-written defs are preloaded (free); a generated
 ## frontier is compiled ON A WORKER THREAD via ResourceLoader threaded loading
 ## (the main thread only polls status, ~0 ms/frame), and only that one script
-## file -- never the whole 36-script chapter via LevelCatalog.at(). Returns
+## file -- never the whole 48-script chapter via LevelCatalog.at(). Returns
 ## null if the node left the tree while waiting.
 func _load_frontier_def(index: int) -> LevelDef:
 	if index < LevelCatalog.SCRIPTS.size():

@@ -306,3 +306,17 @@ cykgames expand wave 1（games_expand_20261213）。6 批判者 + 6 審核者，
 - Godot 4.7.2 headless：boot 0 errors、probe 240 關、全破存檔 startup ~0.6ms。
 - 觸控控制語義未變（左半屏拖曳滾球）。CameraRig 不適用（005 自有控制）。
 - 🔴 未 push。BUILD_VERIFIED。
+
+## W1x 關卡擴充×5（2026-12-13，working tree，未 commit）
+cykgames expand wave 1 follow-up（games_expand_20261213）。
+
+### 關卡 240 → 300（×5）
+- `tools/gen_levels.py` LEVELS_PER_CHAPTER 36 → 48；5 章 gw/vd/ef/tr/av 各 48 關（共 240 generated + 60 hand = 300）。
+- 舊 180 個 generated defs（index 1-36）保持 byte-identical：per-level `##` docstring 內嵌章節總數，重跑會改該行（僅註解、無玩法影響），已 git checkout 還原；只新增 37-48 共 60 檔。
+- `levels/level_catalog.gd` GENERATED_PER_CHAPTER := 48；PAGE_TITLES 20 → 25 頁（5 hand + 5×4）。
+- 新關卡 37-48 全屬 tier 2（tier_of index>=24），為各章最難段。
+
+### 驗證
+- tools/test_difficulty_tuning.py 24 項含數量斷言（RED 6 fail → GREEN 24/24）。
+- Godot 4.7.2 headless：probe 300 關、boot --quit-after 180。
+- 🔴 未 commit、未 push。

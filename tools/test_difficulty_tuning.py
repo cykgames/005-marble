@@ -147,7 +147,64 @@ def main() -> int:
     print("%s Fan counts as a gap assist" % ("PASS" if ok else "FAIL"))
     if not ok:
         fails += 1
-    total = len(CHECKS) + 11
+    # W1x (2026-12-13): level expansion 240 -> 300 total. Five generated
+    # chapters grow 36 -> 48 levels each (240 generated + 60 hand-written).
+    # Static parse only: generator constant, catalog constant, page titles,
+    # and the defs actually on disk.
+    GEN = REPO / "tools" / "gen_levels.py"
+    CATALOG = REPO / "levels" / "level_catalog.gd"
+    DEFS = REPO / "levels" / "defs"
+    gen_text = GEN.read_text(encoding="utf-8")
+    cat_text = CATALOG.read_text(encoding="utf-8")
+    m = re.search(r"^LEVELS_PER_CHAPTER\s*=\s*(\d+)", gen_text, re.MULTILINE)
+    lpc = int(m.group(1)) if m else None
+    ok = lpc == 48
+    print("%s gen_levels LEVELS_PER_CHAPTER=%s (== 48)" %
+          ("PASS" if ok else "FAIL", lpc))
+    if not ok:
+        fails += 1
+    m = re.search(r"^const GENERATED_PER_CHAPTER\s*:=\s*(\d+)", cat_text,
+                  re.MULTILINE)
+    gpc = int(m.group(1)) if m else None
+    ok = gpc == 48
+    print("%s catalog GENERATED_PER_CHAPTER=%s (== 48)" %
+          ("PASS" if ok else "FAIL", gpc))
+    if not ok:
+        fails += 1
+    m = re.search(r"const PAGE_TITLES: Array\[String\] = \[(.*?)\]",
+                  cat_text, re.DOTALL)
+    page_titles = re.findall(r'"([^"]+)"', m.group(1)) if m else []
+    ok = len(page_titles) == 25
+    print("%s PAGE_TITLES entries=%d (== 25: 5 hand + 5 chapters x 4 pages)" %
+          ("PASS" if ok else "FAIL", len(page_titles)))
+    if not ok:
+        fails += 1
+    m = re.search(r"const SCRIPTS: Array\[GDScript\] = \[(.*?)\]",
+                  cat_text, re.DOTALL)
+    hand_scripts = len(re.findall(r"preload\(", m.group(1))) if m else 0
+    ok = hand_scripts == 60
+    print("%s hand-written SCRIPTS preloads=%d (== 60)" %
+          ("PASS" if ok else "FAIL", hand_scripts))
+    if not ok:
+        fails += 1
+    ok = hand_scripts + 5 * (gpc or 0) == 300
+    print("%s catalog arithmetic %d + 5*%s == 300" %
+          ("PASS" if ok else "FAIL", hand_scripts, gpc))
+    if not ok:
+        fails += 1
+    defs = sorted(p.name for p in DEFS.glob("*.gd"))
+    ok = len(defs) == 300
+    print("%s defs on disk=%d (== 300)" % ("PASS" if ok else "FAIL", len(defs)))
+    if not ok:
+        fails += 1
+    per_prefix = {p: sum(1 for f in defs if f.startswith(p + "_"))
+                  for p in ("gw", "vd", "ef", "tr", "av")}
+    ok = all(v == 48 for v in per_prefix.values())
+    print("%s generated defs per prefix=%s (all == 48)" %
+          ("PASS" if ok else "FAIL", per_prefix))
+    if not ok:
+        fails += 1
+    total = len(CHECKS) + 18
     print("RESULT=%s fails=%d/%d" % ("PASS" if fails == 0 else "FAIL",
                                      fails, total))
     return 0 if fails == 0 else 1
