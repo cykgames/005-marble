@@ -30,3 +30,12 @@ dist/
 /_*.gd
 /_*.tscn
 /_*.uid
+
+# Python cache (tools/gen_levels.py etc.)
+__pycache__/
+*.pyc
+
+# Throwaway critic/review helper scripts under tools/ (root /_* above covers top level)
+/tools/_*.gd
+/tools/_*.tscn
+/tools/_*.py

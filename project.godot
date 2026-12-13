@@ -22,6 +22,7 @@ config/icon="res://icon.svg"
 GameState="*res://autoload/game_state.gd"
 SceneManager="*res://autoload/scene_manager.gd"
 Audio="*res://autoload/audio.gd"
+Music="*res://autoload/music.gd"
 Controls="*res://autoload/controls.gd"
 
 [display]

@@ -7,6 +7,9 @@ extends Node
 ## node themselves.
 
 const SOUND_DIR := "res://assets/audio/"
+## Emitted after a clip starts, so the music system can duck under busy
+## moments. Additive hook; nothing else needs to listen.
+signal sfx_played(sound_name: StringName)
 const SOUND_NAMES: Array[StringName] = [
 	&"pickup",
 	&"jump",
@@ -62,6 +65,7 @@ func play(sound_name: StringName, volume_db: float = 0.0, pitch_jitter: float = 
 	player.volume_db = volume_db
 	player.pitch_scale = pitch + randf_range(-pitch_jitter, pitch_jitter)
 	player.play()
+	sfx_played.emit(sound_name)
 
 
 ## Prefers a free voice, and only steals one when every voice is busy.

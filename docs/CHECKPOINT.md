@@ -273,3 +273,36 @@ push (0 hits at v0.1.0).
 - headless 驗證 logs/005_probe_r2fix_headless.log：lead_boots + medley 轉綠；
   剩餘 8 關 UNREACHABLE 全屬未建模機制（cannon/portal/PLANE/flight/parasol/wind），
   KNOWN LIMITATION 已文件化。無真不可通關關卡。
+
+
+## W1 關卡擴充×4 + 程序化音樂 + 5 新 biome（2026-12-13，commit dfd0f4d）
+cykgames expand wave 1（games_expand_20261213）。6 批判者 + 6 審核者，W1 最終 **6/6 全 PASS**（R3）。
+
+### 關卡 60 → 240（×4）
+- `tools/gen_levels.py` 產生 5 新章 gw/vd/ef/tr/av 各 36 關（共 +180），确定性 seed。
+- 實質玩法差異（非換色）：0 關內 recipe 重複（sample without replacement）、
+  3 個 av 專屬 recipe（dark_crumbles/laser_mover/veil_glide）、組合 recipe
+  （bounce_gap/belt_crumble/fan_bridge）、4 種 secret + 466 關內 tip、180 個不同標題、
+  CHAPTER_BASE_TIER 平滑章間難度鋸齒。
+- 護欄：gap≤4.0、step≤1.0、top≥2.0；probe 新關卡 **0 UNREACHABLE / 0 NARROW**。
+- Lazy catalog：count() 算術、generated 章按需載入。
+
+### 程序化音樂（autoload/music.gd）
+- AudioStreamGenerator 22050Hz chiptune，6 首可辨識曲目（meadow/night/factory/
+  storm/finale + menu），tempo 修正為 16 分音符步階，per-biome 配樂映射，
+  crossfade 含 _fade_gen guard。不 ships 音檔（assets/music/README.md）。
+
+### 視覺
+- 5 新 biome（glasshouse/jungle/ember/tidal/aurora）+ scenery(seed) 環境道具
+  + burst_emitter 粒子（mobile-cheap）。
+
+### 效能（startup 去 eager 化）
+- next_unbeaten/total_stars/total_secrets 改 id-based（首幀前 0 generated loads）；
+  star migration 文字解析 gold/silver（零 script 編譯）+ ~20ms/幀增量；
+  menu_backdrop 延後到首幀後 + threaded 單 script 載入。
+- 全破存檔 startup **6.78s → ~0.6ms**。
+
+### 驗證
+- Godot 4.7.2 headless：boot 0 errors、probe 240 關、全破存檔 startup ~0.6ms。
+- 觸控控制語義未變（左半屏拖曳滾球）。CameraRig 不適用（005 自有控制）。
+- 🔴 未 push。BUILD_VERIFIED。

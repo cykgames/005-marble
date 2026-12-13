@@ -81,6 +81,8 @@ var _wing: Node3D = null
 
 func _ready() -> void:
 	_level = LevelCatalog.at(GameState.current_level)
+	# Music: crossfade to the track that fits this level's biome and weather.
+	Music.play_track(Music.track_for_level(_level, GameState.current_level))
 	# A private copy: the palette is written into it, and the shared resource
 	# must not carry one level's colours into the next.
 	var environment: Environment = ENVIRONMENT.duplicate(true)

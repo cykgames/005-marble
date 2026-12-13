@@ -65,27 +65,95 @@ const SCRIPTS: Array[GDScript] = [
 	preload("res://levels/defs/grand_tour.gd"),
 ]
 
+## Generated chapters (tools/gen_levels.py): five chapters of 36 levels each,
+## files named <prefix>_<nn>.gd. Order here is the unlock order.
+const GENERATED_PREFIXES: Array[String] = ["gw", "vd", "ef", "tr", "av"]
+const GENERATED_PER_CHAPTER := 36
+
 ## Levels shown per page of the level select, and what each page is called.
 const PAGE_SIZE := 12
 const PAGE_TITLES: Array[String] = [
-	"SKY COURSES", "FAR SIDE", "NIGHT SHIFT", "STORM PEAK", "GRAND TOUR"]
+	"SKY COURSES", "FAR SIDE", "NIGHT SHIFT", "STORM PEAK", "GRAND TOUR",
+	"GLASSWORKS I", "GLASSWORKS II", "GLASSWORKS III",
+	"VERDANT DEEP I", "VERDANT DEEP II", "VERDANT DEEP III",
+	"EMBER FOUNDRY I", "EMBER FOUNDRY II", "EMBER FOUNDRY III",
+	"TIDAL REEF I", "TIDAL REEF II", "TIDAL REEF III",
+	"AURORA VEIL I", "AURORA VEIL II", "AURORA VEIL III"]
 
-static var _levels: Array[LevelDef] = []
+## Lazy loading (P-B1). The 60 hand-written defs stay as preload() constants,
+## so they cost nothing extra. The 180 generated defs are load()ed one chapter
+## at a time, the first time a level from that chapter is asked for, and each
+## instantiated LevelDef is cached. count() is pure arithmetic, so the main
+## menu can show progress and the "Continue" button without compiling a single
+## generated script (the old eager _all_scripts() froze startup for 6-8.5 s).
+static var _hand: Array[LevelDef] = []
+static var _chapter_scripts: Dictionary = {}  # prefix -> Array[GDScript]
+static var _level_cache: Dictionary = {}      # index -> LevelDef
 
 
-static func all() -> Array[LevelDef]:
-	if _levels.is_empty():
-		for script in SCRIPTS:
-			_levels.append(script.new() as LevelDef)
-	return _levels
-
-
+## Total number of levels, without touching the filesystem: hand-written plus
+## every generated chapter. This is the arithmetic the startup path needs.
 static func count() -> int:
-	return SCRIPTS.size()
+	return SCRIPTS.size() + GENERATED_PREFIXES.size() * GENERATED_PER_CHAPTER
 
 
+## The generated chapter (prefix) a global index falls in.
+static func _chapter_of(index: int) -> String:
+	var g := index - SCRIPTS.size()
+	return GENERATED_PREFIXES[g / GENERATED_PER_CHAPTER]
+
+
+## Load (once) and cache the 36 scripts of one generated chapter.
+static func _chapter(prefix: String) -> Array[GDScript]:
+	if not _chapter_scripts.has(prefix):
+		var scripts: Array[GDScript] = []
+		for i in range(1, GENERATED_PER_CHAPTER + 1):
+			scripts.append(load("res://levels/defs/%s_%02d.gd" % [prefix, i]))
+		_chapter_scripts[prefix] = scripts
+	return _chapter_scripts[prefix]
+
+
+## The stable id of a level WITHOUT touching the filesystem. Hand-written ids
+## are NOT always the filename (16 hard variants are "<name>_2"), so read the
+## def's own id -- LevelDef is RefCounted, so the temporary is freed at once.
+## Generated ids are computed from the file-naming convention, so progress
+## questions (stars, secrets) are answered before any generated script loads.
+static func id_at(index: int) -> StringName:
+	index = clampi(index, 0, count() - 1)
+	if index < SCRIPTS.size():
+		return StringName(SCRIPTS[index].new().id)
+	var g := index - SCRIPTS.size()
+	return StringName("%s_%02d" % [GENERATED_PREFIXES[g / GENERATED_PER_CHAPTER],
+			g % GENERATED_PER_CHAPTER + 1])
+
+
+## The level at [param index], loading only its own chapter on first use.
 static func at(index: int) -> LevelDef:
-	return all()[clampi(index, 0, count() - 1)]
+	index = clampi(index, 0, count() - 1)
+	if index < SCRIPTS.size():
+		if _hand.is_empty():
+			for script in SCRIPTS:
+				_hand.append(script.new() as LevelDef)
+		return _hand[index]
+	if _level_cache.has(index):
+		return _level_cache[index]
+	var prefix := _chapter_of(index)
+	var scripts := _chapter(prefix)
+	var local := index - SCRIPTS.size() \
+			- GENERATED_PREFIXES.find(prefix) * GENERATED_PER_CHAPTER
+	var def := scripts[local].new() as LevelDef
+	_level_cache[index] = def
+	return def
+
+
+## Every level, in unlock order. Loads all chapters (the tools and any
+## whole-catalog sweep want this); the startup path must use count()/at()/
+## id_at() instead so it never compiles the generated chapters eagerly.
+static func all() -> Array[LevelDef]:
+	var out: Array[LevelDef] = []
+	for index in count():
+		out.append(at(index))
+	return out
 
 
 static func page_count() -> int:

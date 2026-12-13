@@ -68,13 +68,17 @@ func _ready() -> void:
 	box.add_child(Ui.label("by cykbot4", &"CaptionLabel", HORIZONTAL_ALIGNMENT_CENTER))
 
 	var purse := Ui.row(10)
-	purse.add_child(StatPill.new(Icon.Kind.STAR, Icon.GOLD, "%d / %d" % [
-		GameState.total_stars(), LevelCatalog.count() * StarRow.COUNT]))
+	var star_pill := StatPill.new(Icon.Kind.STAR, Icon.GOLD, "%d / %d" % [
+		GameState.total_stars(), LevelCatalog.count() * StarRow.COUNT])
+	purse.add_child(star_pill)
 	purse.add_child(StatPill.new(Icon.Kind.DIAMOND, Icon.DIAMOND_WHITE, "%d / %d" % [
 		GameState.total_secrets(), LevelCatalog.count()]))
 	purse.add_child(StatPill.new(Icon.Kind.GEM, Icon.GEM_BLUE, str(GameState.gems)))
 	add_child(purse)
 	Ui.pin(purse, Control.PRESET_TOP_RIGHT, Vector2(24, 20))
+	# The one-time star backfill for old saves updates this pill as it runs.
+	GameState.stars_changed.connect(func(total: int) -> void:
+		star_pill.text = "%d / %d" % [total, LevelCatalog.count() * StarRow.COUNT])
 
 	if DisplayServer.is_touchscreen_available():
 		# Touch-first wording replaces the keyboard hint row on phones.

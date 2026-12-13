@@ -473,6 +473,96 @@ func tip_touch(at: Vector3, touch_text: String, desktop_text: String,
 	return tip(at, text, radius)
 
 
+# --- Scenery -----------------------------------------------------------------
+
+
+## Deterministic, mesh-only decoration around the level: rocks, flora and a
+## slow drift of ambient motes, all tinted by the biome. Nothing here has
+## collision, so the difficulty probe never sees it and the fall limit is
+## unchanged; the whole pass is a few dozen low-poly meshes and one small
+## particle system, cheap enough for mobile. Call once at the end of build().
+func scenery(seed_value: int = 1) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var center := (bounds.position + bounds.end) * 0.5
+	var span := bounds.size
+	var ring := maxf(span.x, span.z) * 0.62
+	var rock_mat := Mats.solid(_biome.rock_color.darkened(0.15), 0.9)
+	var flora_mat := Mats.solid(_biome.foliage_color, 0.7)
+	var trunk_mat := Mats.solid(_biome.bark_color, 0.85)
+	# Rocks: squashed boxes scattered on a ring below and around the level.
+	for index in 14:
+		var angle := rng.randf() * TAU
+		var radius := ring * (1.0 + rng.randf() * 0.55)
+		var pos := center + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		pos.y = bounds.position.y - 2.0 - rng.randf() * 7.0
+		var size := Vector3.ONE * (0.8 + rng.randf() * 2.2)
+		size.y *= 0.6
+		var box := BoxMesh.new()
+		box.size = size
+		var rock := Mats.mesh(box, rock_mat, pos)
+		rock.rotation = Vector3(rng.randf() * 0.4, rng.randf() * TAU, rng.randf() * 0.4)
+		root.add_child(rock)
+	# Flora: a trunk with a canopy, or a crystal shard, on the same ring.
+	for index in 10:
+		var angle := rng.randf() * TAU
+		var radius := ring * (1.05 + rng.randf() * 0.5)
+		var pos := center + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		pos.y = bounds.position.y - 1.0 - rng.randf() * 5.0
+		if index % 3 == 2:
+			# Crystal shard: a tall cone catching the light (a cylinder with
+			# a zero top radius; Godot 4 has no ConeMesh class).
+			var cone := CylinderMesh.new()
+			cone.top_radius = 0.0
+			cone.bottom_radius = 0.35 + rng.randf() * 0.4
+			cone.height = 1.6 + rng.randf() * 2.4
+			var shard := Mats.mesh(cone,
+				Mats.glow(_biome.foliage_color.lightened(0.25), 0.5), pos)
+			shard.rotation = Vector3(rng.randf() * 0.3, rng.randf() * TAU, rng.randf() * 0.3)
+			root.add_child(shard)
+		else:
+			# Tree: trunk plus a round or pointy canopy.
+			var trunk := CylinderMesh.new()
+			trunk.top_radius = 0.16
+			trunk.bottom_radius = 0.24
+			trunk.height = 1.4 + rng.randf() * 1.2
+			root.add_child(Mats.mesh(trunk, trunk_mat, pos + Vector3.UP * trunk.height * 0.5))
+			var canopy: Mesh
+			if index % 3 == 0:
+				var ball := SphereMesh.new()
+				ball.radius = 0.8 + rng.randf() * 0.6
+				ball.height = ball.radius * 2.0
+				canopy = ball
+			else:
+				var spike := CylinderMesh.new()
+				spike.top_radius = 0.0
+				spike.bottom_radius = 0.8 + rng.randf() * 0.5
+				spike.height = 1.6 + rng.randf() * 1.2
+				canopy = spike
+			root.add_child(Mats.mesh(canopy, flora_mat,
+				pos + Vector3.UP * (trunk.height + 0.4)))
+	# Ambient motes: one small system drifting over the whole level.
+	var motes := CPUParticles3D.new()
+	motes.amount = 24
+	motes.lifetime = 7.0
+	motes.preprocess = 7.0
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	motes.emission_box_extents = Vector3(span.x * 0.5, 3.0, span.z * 0.5)
+	motes.position = center + Vector3.UP * 2.0
+	motes.direction = Vector3.UP
+	motes.spread = 180.0
+	motes.gravity = Vector3(0.0, -0.15, 0.0)
+	motes.initial_velocity_min = 0.1
+	motes.initial_velocity_max = 0.4
+	motes.scale_amount_min = 0.04
+	motes.scale_amount_max = 0.1
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	motes.mesh = quad
+	motes.material_override = Mats.ghost(_biome.foliage_color.lightened(0.45), 0.3)
+	root.add_child(motes)
+
+
 # --- Internals --------------------------------------------------------------
 
 
