@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 43/48, tier 2): step_climb, run, laser_field, fan_lift, dark_crumbles.
+## Generated (Aurora Veil 43/48, tier 2): step_climb, run, crumble_cross, fan_lift, veil_glide.
 
 
 func _init() -> void:
 	id = &"av_43"
 	title = "Aurora Steps"
-	hint = "Climb as you go. Wait for the dark. Dark, bright, and slightly sideways."
+	hint = "Climb as you go. The tiles will not hold. Dark, bright, and slightly sideways."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 26.4
-	silver_time = 42.2
+	gold_time = 22.8
+	silver_time = 36.5
 	dark = true
 
 
@@ -23,18 +23,18 @@ func build(b: LevelBuilder) -> void:
 	t.run(10, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.lasers(3, 4)
+	t.crumbles(5)
 	t.run(4, 1)
-	t.tip("Wait for the dark")
+	t.tip("The tiles will not hold")
 	t.run(3, 1)
 	t.fan(4)
 	t.run(4, 1)
 	t.tip("Ride the updraft")
 	t.secret_side(1)
-	t.run(3, 1)
-	t.tip("Tiles you can only see in the dark")
-	t.crumbles(6, false)
 	t.run(4, 1)
+	t.tip("The veil carries gliders")
+	t.glide(6.0, 2.5)
+	t.run(8, 2)
 	t.trap(PowerUps.Kind.DIZZY)
 	t.power(PowerUps.Kind.FLARE)
 	t.finish()

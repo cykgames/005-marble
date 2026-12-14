@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 14/36, tier 2): dark_crumbles, crumble_cross, fan_lift, ferry, bounce_up.
+## Generated (Aurora Veil 14/48, tier 2): dark_crumbles, crumble_cross, gap_hop, bounce_up, beam_narrow.
 
 
 func _init() -> void:
 	id = &"av_14"
 	title = "Polar Crumble"
-	hint = "The dark hides the tiles. Ride the updraft. The veil hides the way down."
+	hint = "The dark hides the tiles. Mind the gaps. The veil hides the way down."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 31.8
-	silver_time = 50.9
+	gold_time = 26.9
+	silver_time = 43
 	dark = true
 	wind = Vector3(2, 0.0, 0.0)
 
@@ -25,18 +25,18 @@ func build(b: LevelBuilder) -> void:
 	t.crumbles(5)
 	t.run(4, 1)
 	t.checkpoint()
-	t.run(3, 1)
-	t.fan(4)
 	t.run(4, 1)
-	t.tip("Ride the updraft")
-	t.run(3, 1)
-	t.mover(10, 6)
+	t.gap(3.5)
 	t.run(5, 1)
-	t.tip("The platform will not wait")
+	t.tip("Mind the gaps")
 	t.run(3, 1)
 	t.bounce(3)
 	t.run(4, 1)
 	t.tip("The pad throws you up")
-	t.trap(PowerUps.Kind.SLOW)
+	t.run(3, 1)
+	t.beam(12, 1)
+	t.run(3, 1)
+	t.tip("Stay on the beam")
+	t.trap(PowerUps.Kind.DIZZY)
 	t.finish()
 	b.scenery(4020)

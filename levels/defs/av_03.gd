@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Aurora Veil 3/36, tier 2): dark_crumbles, gap_hop, turn_loop, ferry, veil_glide.
+## Generated (Aurora Veil 3/48, tier 2): dark_crumbles, gap_hop, turn_loop, veil_glide, step_climb.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Comet Crumble"
 	hint = "The dark hides the tiles. Follow the turns. Northern lights, unreliable footing."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 32.1
-	silver_time = 51.4
+	gold_time = 24.9
+	silver_time = 39.8
 	dark = true
 
 
@@ -24,19 +24,21 @@ func build(b: LevelBuilder) -> void:
 	t.run(5, 1)
 	t.checkpoint()
 	t.run(4, 1)
-	t.turn(Trail.RIGHT)
+	t.turn(Trail.LEFT)
 	t.run(4, 1)
-	t.turn(Trail.RIGHT)
+	t.turn(Trail.LEFT)
 	t.run(4, 1)
 	t.tip("Follow the turns")
-	t.run(3, 1)
-	t.mover(10, 6)
-	t.run(5, 1)
-	t.tip("The platform will not wait")
 	t.run(4, 1)
 	t.tip("The veil carries gliders")
 	t.glide(6.0, 2.5)
 	t.run(8, 2)
-	t.trap(PowerUps.Kind.SLOW)
+	t.run(4, 1)
+	t.step(1)
+	t.run(4, 1)
+	t.step(1)
+	t.run(4, 1)
+	t.tip("Climb as you go")
+	t.trap(PowerUps.Kind.HEAVY)
 	t.finish()
 	b.scenery(4009)

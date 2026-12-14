@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 9/36, tier 0): gap_hop, bounce_gap, bumper_alley.
+## Generated (Glassworks 9/48, tier 0): gap_hop, bounce_gap, bumper_alley.
 
 
 func _init() -> void:

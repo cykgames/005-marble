@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Ember Foundry 9/36, tier 1): run, beam_narrow, bridge_race, slalom.
+## Generated (Ember Foundry 9/48, tier 1): run, beam_narrow, bridge_race, slalom.
 
 
 func _init() -> void:

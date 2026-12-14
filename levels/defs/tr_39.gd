@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Tidal Reef 39/48, tier 2): bounce_up, drop_run, step_climb, run, bridge_build.
+## Generated (Tidal Reef 39/48, tier 2): bounce_up, drop_run, bridge_build, jet_run, ferry.
 
 
 func _init() -> void:
 	id = &"tr_39"
 	title = "Harbor Descent"
-	hint = "The pad throws you up. Climb as you go. The reef wakes with the tide."
+	hint = "The pad throws you up. The button builds the bridge. The reef wakes with the tide."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 20.4
-	silver_time = 32.6
+	gold_time = 29
+	silver_time = 46.4
 	gravity_scale = 0.75
 
 
@@ -24,19 +24,18 @@ func build(b: LevelBuilder) -> void:
 	t.drop(2)
 	t.run(4, 1)
 	t.checkpoint()
-	t.run(4, 1)
-	t.step(1)
-	t.run(4, 1)
-	t.step(1)
-	t.run(4, 1)
-	t.tip("Climb as you go")
-	t.run(12, 2)
-	t.tip("A clean roll")
 	t.run(3, 1)
-	t.bridge(12, 0.0, 2)
+	t.bridge(14, 0.0, 2)
 	t.run(4, 1)
 	t.tip("The button builds the bridge")
-	t.secret_below(-1)
-	t.trap(PowerUps.Kind.SLOW)
+	t.run(3, 1)
+	t.jet(10, 10)
+	t.run(4, 1)
+	t.tip("The current pushes you along")
+	t.run(3, 1)
+	t.mover(10, 6)
+	t.run(5, 1)
+	t.tip("The platform will not wait")
+	t.trap(PowerUps.Kind.HEAVY)
 	t.finish()
 	b.scenery(3045)

@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Tidal Reef 48/48, tier 2): reef_cannon, step_climb, bounce_gap, turn_loop, ice_lane.
+## Generated (Tidal Reef 48/48, tier 2): reef_cannon, step_climb, jet_run, bridge_build, fan_lift.
 
 
 func _init() -> void:
 	id = &"tr_48"
 	title = "Tide Steps"
-	hint = "Aim for the far ledge. Bounce up, jump the gap. The reef wakes with the tide."
+	hint = "Aim for the far ledge. The current pushes you along. The reef wakes with the tide."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 23.3
-	silver_time = 37.3
+	gold_time = 26.2
+	silver_time = 41.9
 
 
 func build(b: LevelBuilder) -> void:
@@ -25,18 +25,17 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.bounce(3)
-	t.gap(3.5)
-	t.run(5, 1)
-	t.tip("Bounce up, jump the gap")
+	t.jet(14, 10)
 	t.run(4, 1)
-	t.turn(Trail.RIGHT)
+	t.tip("The current pushes you along")
+	t.run(3, 1)
+	t.bridge(14, 0.0, 2)
 	t.run(4, 1)
-	t.turn(Trail.RIGHT)
+	t.tip("The button builds the bridge")
+	t.run(3, 1)
+	t.fan(4)
 	t.run(4, 1)
-	t.tip("Follow the turns")
-	t.ice(12, 3)
-	t.tip("Ice keeps your speed")
+	t.tip("Ride the updraft")
 	t.trap(PowerUps.Kind.HEAVY)
 	t.finish()
 	b.scenery(3054)

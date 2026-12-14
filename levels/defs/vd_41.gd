@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 41/48, tier 2): zigzag, ferry, turn_loop, patrol_run, belt_crumble.
+## Generated (Verdant Deep 41/48, tier 2): zigzag, ferry, turn_loop, gap_hop, bounce_gap.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Canopy Zigzag"
 	hint = "Zigzag onward. Follow the turns. Green closes in behind you."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 32.6
-	silver_time = 52.2
+	gold_time = 28.8
+	silver_time = 46.1
 
 
 func build(b: LevelBuilder) -> void:
@@ -32,15 +32,14 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("Follow the turns")
 	t.run(4, 1)
-	t.patrol(3.0, 2.8)
-	t.run(4, 1)
-	t.tip("Dodge the patrol")
+	t.gap(3.5)
+	t.run(5, 1)
+	t.tip("Mind the gaps")
 	t.run(3, 1)
-	t.belt(10, false, 6)
-	t.crumbles(4)
-	t.run(4, 1)
-	t.tip("The belt feeds the crumble")
-	t.secret_guard(3.0, 3.6)
-	t.trap(PowerUps.Kind.DIZZY)
+	t.bounce(3)
+	t.gap(3.5)
+	t.run(5, 1)
+	t.tip("Bounce up, jump the gap")
+	t.trap(PowerUps.Kind.SLOW)
 	t.finish()
 	b.scenery(1047)

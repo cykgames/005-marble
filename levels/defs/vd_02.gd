@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 2/36, tier 1): belt_ride, drop_run, sentry_run, step_climb.
+## Generated (Verdant Deep 2/48, tier 1): belt_ride, drop_run, sentry_run, step_climb.
 
 
 func _init() -> void:
@@ -27,6 +27,7 @@ func build(b: LevelBuilder) -> void:
 	t.sentry(0.0, 3.0, 12)
 	t.run(4, 1)
 	t.tip("The sentry shoots on a timer")
+	t.secret_side(1)
 	t.run(4, 1)
 	t.step(0.8)
 	t.run(4, 1)

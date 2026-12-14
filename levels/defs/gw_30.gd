@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 30/36, tier 2): crumble_cross, bounce_up, zigzag, laser_field, slalom.
+## Generated (Glassworks 30/48, tier 2): crumble_cross, bounce_up, zigzag, fan_lift, beam_narrow.
 
 
 func _init() -> void:
@@ -7,13 +7,14 @@ func _init() -> void:
 	title = "Prism Crumble"
 	hint = "The tiles will not hold. Zigzag onward. Shard and shimmer, mind the seams."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 32
-	silver_time = 51.2
+	gold_time = 24
+	silver_time = 38.4
 
 
 func build(b: LevelBuilder) -> void:
 	var t := Trail.new(b)
 	t.start()
+	t.secret_behind()
 	t.run(3, 1)
 	t.crumbles(5)
 	t.run(4, 1)
@@ -30,13 +31,13 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("Zigzag onward")
 	t.run(3, 1)
-	t.lasers(3, 4)
+	t.fan(4)
 	t.run(4, 1)
-	t.tip("Wait for the dark")
+	t.tip("Ride the updraft")
 	t.run(3, 1)
-	t.slalom(5)
-	t.run(4, 1)
-	t.tip("Weave between the blocks")
+	t.beam(12, 1)
+	t.run(3, 1)
+	t.tip("Stay on the beam")
 	t.trap(PowerUps.Kind.DIZZY)
 	t.power(PowerUps.Kind.GRIP)
 	t.finish()

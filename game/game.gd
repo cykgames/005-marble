@@ -99,6 +99,10 @@ func _ready() -> void:
 
 	_builder = LevelBuilder.new(_level_root, _level.biome)
 	_level.build(_builder)
+	# The hand-written levels predate the environment geometry and never ask for
+	# it, which left most biome scenery recipes with no level that showed them.
+	# Seeded from the level's id so the skyline is the same on every retry.
+	_builder.scenery_if_unplaced(int(_level.id.hash()))
 	_connect_level()
 
 	_respawn_position = _builder.start_position

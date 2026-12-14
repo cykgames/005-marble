@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Glassworks 26/36, tier 2): ferry, fan_lift, ice_lane, bridge_build, bounce_gap.
+## Generated (Glassworks 26/48, tier 2): ferry, fan_lift, ice_lane, step_climb, fan_bridge.
 
 
 func _init() -> void:
 	id = &"gw_26"
-	title = "Mirror Ferry"
+	title = "Mirror Fan"
 	hint = "The platform will not wait. Ice keeps your speed. Every pane remembers a footprint."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 26.9
-	silver_time = 43
+	gold_time = 32.2
+	silver_time = 51.5
 
 
 func build(b: LevelBuilder) -> void:
@@ -23,15 +23,16 @@ func build(b: LevelBuilder) -> void:
 	t.checkpoint()
 	t.ice(10, 2)
 	t.tip("Ice keeps your speed")
-	t.run(3, 1)
-	t.bridge(12, 0.0, 2)
 	t.run(4, 1)
-	t.tip("The button builds the bridge")
+	t.step(1)
+	t.run(4, 1)
+	t.step(1)
+	t.run(4, 1)
+	t.tip("Climb as you go")
 	t.run(3, 1)
-	t.bounce(3)
-	t.gap(3.5)
-	t.run(5, 1)
-	t.tip("Bounce up, jump the gap")
+	t.fan(3.5)
+	t.bridge(12, 4.5, 2)
+	t.run(4, 1)
 	t.trap(PowerUps.Kind.HEAVY)
 	t.power(PowerUps.Kind.GRIP)
 	t.finish()

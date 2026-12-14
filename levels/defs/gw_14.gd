@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 14/36, tier 1): bumper_alley, bounce_up, ramp_climb, zigzag.
+## Generated (Glassworks 14/48, tier 1): bumper_alley, bounce_up, ramp_climb, beam_narrow.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Mirror Bumpers"
 	hint = "The bumpers scatter you. Take the slope. Every pane remembers a footprint."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 21
-	silver_time = 33.6
+	gold_time = 20.6
+	silver_time = 33
 
 
 func build(b: LevelBuilder) -> void:
@@ -25,14 +25,10 @@ func build(b: LevelBuilder) -> void:
 	t.ramp(8, 2.5)
 	t.run(4, 1)
 	t.tip("Take the slope")
-	t.run(4, 1)
-	t.gap(2.5)
 	t.run(3, 1)
-	t.turn(Trail.RIGHT)
-	t.run(4, 1)
-	t.gap(2.5)
-	t.run(4, 1)
-	t.tip("Zigzag onward")
+	t.beam(12, 1)
+	t.run(3, 1)
+	t.tip("Stay on the beam")
 	t.power(PowerUps.Kind.GRIP)
 	t.finish()
 	b.scenery(20)

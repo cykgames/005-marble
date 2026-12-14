@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 5/36, tier 1): run, step_climb, arena, sentry_run.
+## Generated (Verdant Deep 5/48, tier 1): run, step_climb, arena, ferry.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Root Steps"
 	hint = "A clean roll. Clear the ring. Green closes in behind you."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 21.8
-	silver_time = 34.9
+	gold_time = 29.4
+	silver_time = 47
 
 
 func build(b: LevelBuilder) -> void:
@@ -25,10 +25,10 @@ func build(b: LevelBuilder) -> void:
 	t.arena(14.0, 6, 1)
 	t.run(4, 1)
 	t.tip("Clear the ring")
-	t.run(4, 1)
-	t.sentry(0.0, 3.0, 12)
-	t.run(4, 1)
-	t.tip("The sentry shoots on a timer")
+	t.run(3, 1)
+	t.mover(8, 7)
+	t.run(5, 1)
+	t.tip("The platform will not wait")
 	t.power(PowerUps.Kind.SHIELD)
 	t.finish()
 	b.scenery(1011)

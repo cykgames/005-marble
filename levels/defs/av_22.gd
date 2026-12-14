@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 22/36, tier 2): fan_lift, run, beam_narrow, dark_crumbles, crumble_cross.
+## Generated (Aurora Veil 22/48, tier 2): fan_lift, run, ferry, laser_mover, veil_glide.
 
 
 func _init() -> void:
 	id = &"av_22"
-	title = "Nimbus Crumble"
-	hint = "Ride the updraft. Stay on the beam. Dark, bright, and slightly sideways."
+	title = "Nimbus Fan"
+	hint = "Ride the updraft. The platform will not wait. Dark, bright, and slightly sideways."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 26.8
-	silver_time = 42.9
+	gold_time = 37.9
+	silver_time = 60.6
 	dark = true
 
 
@@ -18,19 +18,21 @@ func build(b: LevelBuilder) -> void:
 	t.run(3, 1)
 	t.fan(4)
 	t.run(4, 1)
-	t.run(12, 3)
+	t.run(8, 3)
 	t.checkpoint()
 	t.run(3, 1)
-	t.beam(12, 2)
+	t.mover(10, 6)
+	t.run(5, 1)
+	t.tip("The platform will not wait")
 	t.run(3, 1)
-	t.tip("Stay on the beam")
-	t.run(3, 1)
-	t.tip("Tiles you can only see in the dark")
-	t.crumbles(6, false)
+	t.mover(8, 7.0)
+	t.lasers(2, 4.5)
 	t.run(4, 1)
-	t.run(3, 1)
-	t.crumbles(5)
+	t.tip("The lasers wait for no platform")
 	t.run(4, 1)
+	t.tip("The veil carries gliders")
+	t.glide(6.0, 2.5)
+	t.run(8, 2)
 	t.trap(PowerUps.Kind.HEAVY)
 	t.power(PowerUps.Kind.FLARE)
 	t.finish()

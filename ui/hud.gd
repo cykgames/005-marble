@@ -75,12 +75,15 @@ func _ready() -> void:
 func _build_vignette() -> void:
 	var shade := Gradient.new()
 	shade.set_color(0, Color(0.0, 0.0, 0.0, 0.0))
-	shade.set_color(1, Color(0.02, 0.03, 0.07, 0.46))
+	# 0.30, not the 0.46 this started at: the mask below only lifts the middle
+	# of the frame, so a heavier corner also took the level's own edges with it
+	# and the gems near the border went muddy (W1 review, readability).
+	shade.set_color(1, Color(0.02, 0.03, 0.07, 0.30))
 	var pattern := GradientTexture2D.new()
 	pattern.gradient = shade
 	pattern.fill = GradientTexture2D.FILL_RADIAL
 	pattern.fill_from = Vector2(0.5, 0.48)
-	pattern.fill_to = Vector2(0.5, 1.02)
+	pattern.fill_to = Vector2(0.5, 0.95)
 	pattern.width = 256
 	pattern.height = 256
 	_vignette = TextureRect.new()
@@ -107,8 +110,13 @@ shader_type canvas_item;
 void fragment() {
 	vec2 d = abs(UV - vec2(0.5)) * vec2(1.06, 1.16);
 	float border = max(d.x, d.y);
-	float ring = smoothstep(0.30, 0.72, border);
-	COLOR = vec4(1.0, 1.0, 1.0, ring);
+	float ring = smoothstep(0.42, 0.80, border);
+	// The gradient texture owns the falloff, the tint and the alpha ramp; the
+	// ring only decides how much of it survives. Writing a colour here instead
+	// of reading TEXTURE painted a white haze over the whole frame, which is
+	// the opposite of a vignette (W1 review, HIGH).
+	vec4 shade = texture(TEXTURE, UV);
+	COLOR = vec4(shade.rgb, shade.a * ring);
 }
 """
 	var material := ShaderMaterial.new()
@@ -376,7 +384,11 @@ func _build_effects() -> void:
 		_effect_rows[kind] = entry
 		_effect_bars[kind] = bar
 	add_child(box)
-	Ui.pin(box, Control.PRESET_BOTTOM_LEFT, Vector2(22, 20))
+	# Clear of the course bar, which owns the bottom strip. In portrait the bar
+	# is 260 wide across a narrow screen, so a row left down there sat on top of
+	# it (W1 review, readability).
+	Ui.pin(box, Control.PRESET_BOTTOM_LEFT, Vector2(22, 74) if _portrait \
+			else Vector2(22, 20))
 
 
 func _build_tip() -> void:

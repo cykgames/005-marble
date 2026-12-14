@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 41/48, tier 2): bridge_build, ice_lane, laser_field, slalom, crumble_cross.
+## Generated (Glassworks 41/48, tier 2): bridge_build, ice_lane, laser_field, fan_lift, turn_loop.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Prism Bridge"
 	hint = "The button builds the bridge. Wait for the dark. Every pane remembers a footprint."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 33
-	silver_time = 52.8
+	gold_time = 25
+	silver_time = 40
 
 
 func build(b: LevelBuilder) -> void:
@@ -24,14 +24,15 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("Wait for the dark")
 	t.run(3, 1)
-	t.slalom(5)
+	t.fan(4)
 	t.run(4, 1)
-	t.tip("Weave between the blocks")
-	t.run(3, 1)
-	t.crumbles(5)
+	t.tip("Ride the updraft")
 	t.run(4, 1)
-	t.tip("The tiles will not hold")
-	t.secret_side(-1)
-	t.trap(PowerUps.Kind.SLOW)
+	t.turn(Trail.LEFT)
+	t.run(4, 1)
+	t.turn(Trail.LEFT)
+	t.run(4, 1)
+	t.tip("Follow the turns")
+	t.trap(PowerUps.Kind.HEAVY)
 	t.finish()
 	b.scenery(47)

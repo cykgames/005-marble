@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Aurora Veil 35/36, tier 2): turn_loop, beam_narrow, bridge_race, sentry_run, run.
+## Generated (Aurora Veil 35/48, tier 2): turn_loop, beam_narrow, bridge_race, sentry_run, run.
 
 
 func _init() -> void:

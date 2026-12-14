@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 31/36, tier 2): bridge_race, laser_field, gap_hop, bounce_up, veil_glide.
+## Generated (Aurora Veil 31/48, tier 2): bridge_race, laser_field, turntable, beam_narrow, run.
 
 
 func _init() -> void:
 	id = &"av_31"
 	title = "Polar Bridge"
-	hint = "Beat the bridge timer. Mind the gaps. Dark, bright, and slightly sideways."
+	hint = "Beat the bridge timer. The floor turns under you. Dark, bright, and slightly sideways."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 30.5
-	silver_time = 48.8
+	gold_time = 31.1
+	silver_time = 49.8
 	dark = true
 
 
@@ -22,19 +22,17 @@ func build(b: LevelBuilder) -> void:
 	t.lasers(3, 4)
 	t.run(4, 1)
 	t.checkpoint()
-	t.run(4, 1)
-	t.gap(3.5)
-	t.run(5, 1)
-	t.tip("Mind the gaps")
 	t.run(3, 1)
-	t.bounce(3)
+	t.turntable(2.8, 1.1)
 	t.run(4, 1)
-	t.tip("The pad throws you up")
-	t.run(4, 1)
-	t.tip("The veil carries gliders")
-	t.glide(6.0, 2.5)
-	t.run(8, 2)
-	t.trap(PowerUps.Kind.DIZZY)
+	t.tip("The floor turns under you")
+	t.run(3, 1)
+	t.beam(12, 1)
+	t.run(3, 1)
+	t.tip("Stay on the beam")
+	t.run(8, 3)
+	t.tip("A clean roll")
+	t.trap(PowerUps.Kind.SLOW)
 	t.power(PowerUps.Kind.FLARE)
 	t.finish()
 	b.scenery(4037)

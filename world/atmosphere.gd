@@ -32,7 +32,11 @@ static func apply(environment: Environment, biome: Biome,
 		return
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = _sky(biome)
-	environment.background_energy_multiplier = biome.exposure
+	# Exposure is applied once, on the tone mapper. It used to be written here
+	# as well, which squared the biome's exposure onto the sky: the background
+	# went down twice while the platforms only went down once, so a dusk level
+	# read as a grey sky over bright stone.
+	environment.background_energy_multiplier = 1.0
 
 	# Ambient comes from the sky, so the shaded side of a platform picks up the
 	# horizon colour rather than flat grey. Biomes that want a stronger fill
@@ -47,15 +51,28 @@ static func apply(environment: Environment, biome: Biome,
 	# to, a low band of ground mist that gives the floating courses depth, and a
 	# depth ramp that starts past the platform the marble is on and closes over
 	# the horizon.
+	#
+	# The mode is DEPTH: the game renders on gl_compatibility, where volumetric
+	# (height) fog does not exist, so the depth ramp is the only fog the engine
+	# will actually draw. fog_height* are still written for Forward+ exports but
+	# are inert here.
+	environment.fog_mode = Environment.FOG_MODE_DEPTH
 	environment.fog_enabled = biome.fog_density > 0.001
 	environment.fog_density = biome.fog_density
 	environment.fog_height = biome.fog_height
 	environment.fog_height_density = biome.fog_height_density
 	environment.fog_aerial_perspective = clampf(biome.fog_density * 0.35, 0.0, 0.8)
 	environment.fog_sky_affect = clampf(biome.fog_density * 0.25, 0.0, 0.6)
+	# In depth mode the ramp is absolute: nothing before fog_near is hazed and
+	# fog_density is only reached at fog_far. A begin of 55 and an end of 260 put
+	# the whole playable range inside the clear part of the curve, so every biome
+	# rendered with no fog at all no matter what its density said (W1 review,
+	# HIGH). The biomes now sit inside what the chase camera can see down a
+	# course, and the curve is eased below 1 so the near platforms stay crisp
+	# while the far ones sink.
 	environment.fog_depth_begin = biome.fog_near
 	environment.fog_depth_end = maxf(biome.fog_near + 20.0, biome.fog_far)
-	environment.fog_depth_curve = 1.2
+	environment.fog_depth_curve = 0.8
 	# Volumetric fog is a Forward+ feature; leave it firmly off so a level built
 	# on this machine cannot arrive on a phone with a half-drawn effect.
 	environment.volumetric_fog_enabled = false
@@ -66,7 +83,9 @@ static func apply(environment: Environment, biome: Biome,
 	environment.glow_intensity = biome.glow_intensity
 	environment.glow_bloom = biome.glow_bloom
 	environment.glow_hdr_threshold = biome.glow_threshold
-	environment.glow_normalized = true
+	# glow_normalized is deliberately not touched: it only moves the balance
+	# between the two glow blur passes on the Forward renderers, and this game
+	# ships on Compatibility, where the engine ignores it.
 
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_exposure = biome.exposure
@@ -81,13 +100,20 @@ static func apply(environment: Environment, biome: Biome,
 	if sun != null:
 		sun.light_color = biome.sun_color
 		sun.light_energy = biome.sun_energy
+		# The direction belongs to the biome as much as the colour does. It used
+		# to be whatever game.tscn shipped with, so every biome in the game was
+		# lit from the same mid-morning angle and a moonlit course cast the
+		# shadow of a desert afternoon. DirectionalLight3D looks down its own -Y,
+		# so pitching the node down by the elevation lifts the sun by it.
+		sun.rotation_degrees = Vector3(-biome.sun_elevation, biome.sun_azimuth, 0.0)
 
 
 ## The procedural sky for a biome, shared between every environment asking for
-## the same three colours.
+## the same colours and the same sun.
 static func _sky(biome: Biome) -> Sky:
-	var key := "%f|%f|%f" % [biome.sky_top_color.to_argb32(),
-			biome.sky_horizon_color.to_argb32(), biome.sky_ground_color.to_argb32()]
+	var key := "%f|%f|%f|%s" % [biome.sky_top_color.to_argb32(),
+			biome.sky_horizon_color.to_argb32(), biome.sky_ground_color.to_argb32(),
+			"sun" if biome.sun_disc else "nosun"]
 	var found: Sky = _skies.get(key)
 	if found != null:
 		return found
@@ -100,7 +126,9 @@ static func _sky(biome: Biome) -> Sky:
 	# read as a sun rather than as a bright smudge across the world.
 	material.sky_curve = 0.1
 	material.ground_curve = 0.08
-	material.sun_angle_max = 18.0
+	# The disc is drawn by the sky, not by the DirectionalLight3D, so a biome
+	# with no sun has to switch it off here or the night sky gets a noon sun.
+	material.sun_angle_max = 18.0 if biome.sun_disc else 0.0
 	var sky := Sky.new()
 	sky.sky_material = material
 	_skies[key] = sky

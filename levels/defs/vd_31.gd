@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 31/36, tier 2): arena, zigzag, sentry_run, belt_ride, crumble_cross.
+## Generated (Verdant Deep 31/48, tier 2): arena, zigzag, sentry_run, jet_run, crumble_cross.
 
 
 func _init() -> void:
@@ -31,9 +31,9 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("The sentry shoots on a timer")
 	t.run(3, 1)
-	t.belt(12, false, 6)
+	t.jet(12, 10)
 	t.run(4, 1)
-	t.tip("The belt carries you")
+	t.tip("The current pushes you along")
 	t.run(3, 1)
 	t.crumbles(5)
 	t.run(4, 1)

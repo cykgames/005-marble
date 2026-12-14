@@ -39,9 +39,14 @@ func _init(disc_radius: float = 3.0, rate: float = 0.9) -> void:
 	deck.height = 0.5
 	add_child(Mats.collider(deck))
 
+	# The deck's visible plate, the rim and the spokes all sit on top of the
+	# collision cylinder, whose crown is +0.25. They used to be hung at -0.25 and
+	# +0.02, which put the whole visible disc a quarter of a unit below the
+	# surface the marble actually walks on: every turntable in the game had a
+	# marble hovering above a disc that appeared to be on the floor.
 	var plate := Mats.mesh(Mats.cylinder_shared(radius, radius, 0.5, 28),
 			Mats.solid_shared(Color(0.24, 0.26, 0.32), 0.55, 0.35))
-	plate.position = Vector3.UP * -0.25
+	plate.position = Vector3.UP * 0.0
 	add_child(plate)
 
 	# The rim is what tells you the disc is moving at all: a plain grey cylinder
@@ -49,7 +54,7 @@ func _init(disc_radius: float = 3.0, rate: float = 0.9) -> void:
 	var rim := Mats.mesh(Mats.torus_shared(radius * 0.9, radius, 4, 28),
 			Mats.glow_shared(Color(0.55, 0.85, 1.0), 0.9))
 	rim.rotation.x = 1.5708
-	rim.position = Vector3.UP * 0.02
+	rim.position = Vector3.UP * 0.27
 	add_child(rim)
 
 	var spoke_material := Mats.glow_shared(Color(0.85, 0.95, 1.0), 0.55)
@@ -57,11 +62,11 @@ func _init(disc_radius: float = 3.0, rate: float = 0.9) -> void:
 		var spoke := Mats.mesh(Mats.box_shared(Vector3(radius * 1.7, 0.06, 0.28)),
 				spoke_material)
 		spoke.rotation.y = float(index) / 4.0 * PI
-		spoke.position = Vector3.UP * 0.03
+		spoke.position = Vector3.UP * 0.27
 		add_child(spoke)
 	var hub := Mats.mesh(Mats.cylinder_shared(radius * 0.18, radius * 0.22, 0.24, 12),
 			Mats.solid_shared(Color(0.12, 0.13, 0.17), 0.4, 0.6))
-	hub.position = Vector3.UP * 0.1
+	hub.position = Vector3.UP * 0.37
 	add_child(hub)
 
 	# The carry area sits just above the deck and reaches almost to the rim. It
@@ -80,24 +85,31 @@ func _init(disc_radius: float = 3.0, rate: float = 0.9) -> void:
 	carry.body_exited.connect(_on_release)
 
 
-func _physics_process(delta: float) -> void:
-	super(delta)
-	_angle += spin_rate * delta
-	rotation.y = _angle
-
-
-## The speed a point on the deck is moving at. Zero at the hub, fastest at the
-## rim, always at right angles to the radius.
+## The speed a point on the deck is moving at: the ride the platform itself is
+## on, plus the spin, which is zero at the hub, fastest at the rim, and always at
+## right angles to the radius. The travel term matters as soon as a turntable
+## ferries — a marble carried along by the deck and spun by it at the same time
+## is moving at both, and pulling only the spin out of its velocity left the
+## marble sliding across a ferry it was standing still on.
 func surface_velocity(at: Vector3) -> Vector3:
 	var offset := at - global_position
-	return Vector3(-offset.z, 0.0, offset.x) * spin_rate
+	return velocity + Vector3(-offset.z, 0.0, offset.x) * spin_rate
 
 
 ## Drags a marble on the deck up to the speed of the deck under it, and no
 ## faster. Same contract as a conveyor belt: rolling with the spin is fast,
 ## standing still is a ride, and rolling against it is slow going rather than
 ## impossible.
-func _process(_delta: float) -> void:
+##
+## Runs in the physics step, like the disc's own motion and like every other
+## gimmick that pushes the marble. Under the engine's default 1/12 s physics tick
+## a per-frame carry force was applied at whatever the display was managing —
+## 120 Hz on a desktop, 60 on a phone — so the same deck pulled three times as
+## hard on one device as on another.
+func _physics_process(delta: float) -> void:
+	super(delta)
+	_angle = fposmod(_angle + spin_rate * delta, TAU)
+	rotation.y = _angle
 	if _riding.is_empty():
 		return
 	for key in _riding.keys():

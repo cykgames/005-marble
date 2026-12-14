@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 10/36, tier 1): slalom, belt_ride, patrol_run, drop_run.
+## Generated (Verdant Deep 10/48, tier 1): slalom, belt_ride, patrol_run, gap_hop.
 
 
 func _init() -> void:
@@ -26,10 +26,9 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("Dodge the patrol")
 	t.run(4, 1)
-	t.drop(1.5)
-	t.run(4, 1)
-	t.drop(1.5)
-	t.run(4, 1)
-	t.tip("Roll off the edges")
+	t.gap(3)
+	t.run(5, 1)
+	t.tip("Mind the gaps")
+	t.secret_side(-1)
 	t.finish()
 	b.scenery(1016)

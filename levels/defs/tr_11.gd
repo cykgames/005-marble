@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Tidal Reef 11/36, tier 1): reef_cannon, ferry, fan_lift, bridge_build.
+## Generated (Tidal Reef 11/48, tier 1): reef_cannon, ferry, turn_loop, bridge_build.
 
 
 func _init() -> void:
 	id = &"tr_11"
 	title = "Harbor Cannon"
-	hint = "Aim for the far ledge. Ride the updraft. Salt spray and slick stone."
+	hint = "Aim for the far ledge. Follow the turns. Salt spray and slick stone."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 28.2
-	silver_time = 45.1
+	gold_time = 29.2
+	silver_time = 46.7
 	gravity_scale = 0.75
 
 
@@ -23,11 +23,12 @@ func build(b: LevelBuilder) -> void:
 	t.mover(8, 7)
 	t.run(5, 1)
 	t.checkpoint()
-	t.run(3, 1)
-	t.fan(3)
 	t.run(4, 1)
-	t.tip("Ride the updraft")
-	t.secret_side(1)
+	t.turn(Trail.LEFT)
+	t.run(4, 1)
+	t.turn(Trail.LEFT)
+	t.run(4, 1)
+	t.tip("Follow the turns")
 	t.run(3, 1)
 	t.bridge(12, 0.0, 2)
 	t.run(4, 1)

@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 1/36, tier 2): laser_field, zigzag, laser_mover, bridge_race, veil_glide.
+## Generated (Aurora Veil 1/48, tier 2): laser_field, zigzag, turntable, dark_crumbles, step_climb.
 
 
 func _init() -> void:
 	id = &"av_01"
 	title = "Aurora Lasers"
-	hint = "Wait for the dark. The lasers wait for no platform. Dark, bright, and slightly sideways."
+	hint = "Wait for the dark. The floor turns under you. Dark, bright, and slightly sideways."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 44.5
-	silver_time = 71.2
+	gold_time = 30.1
+	silver_time = 48.2
 	dark = true
 
 
@@ -21,23 +21,25 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.gap(3)
 	t.run(3, 1)
-	t.turn(Trail.RIGHT)
+	t.turn(Trail.LEFT)
 	t.run(4, 1)
 	t.gap(3)
 	t.run(4, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.mover(8, 7.0)
-	t.lasers(2, 4.5)
+	t.turntable(2.8, 1.1)
 	t.run(4, 1)
+	t.tip("The floor turns under you")
 	t.run(3, 1)
-	t.bridge(10, 4.5, 2)
+	t.tip("Tiles you can only see in the dark")
+	t.crumbles(6, false)
 	t.run(4, 1)
-	t.tip("Beat the bridge timer")
 	t.run(4, 1)
-	t.tip("The veil carries gliders")
-	t.glide(6.0, 2.5)
-	t.run(8, 2)
+	t.step(1)
+	t.run(4, 1)
+	t.step(1)
+	t.run(4, 1)
+	t.tip("Climb as you go")
 	t.trap(PowerUps.Kind.SLOW)
 	t.power(PowerUps.Kind.FLARE)
 	t.finish()

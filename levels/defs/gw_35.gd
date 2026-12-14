@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 35/36, tier 2): turn_loop, ice_lane, beam_narrow, bounce_gap, ferry.
+## Generated (Glassworks 35/48, tier 2): turn_loop, ice_lane, beam_narrow, ice_turn, ferry.
 
 
 func _init() -> void:
@@ -7,14 +7,13 @@ func _init() -> void:
 	title = "Vapor Loop"
 	hint = "Follow the turns. Stay on the beam. Every pane remembers a footprint."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 28.5
-	silver_time = 45.6
+	gold_time = 29.6
+	silver_time = 47.4
 
 
 func build(b: LevelBuilder) -> void:
 	var t := Trail.new(b)
 	t.start()
-	t.secret_behind()
 	t.run(4, 1)
 	t.turn(Trail.RIGHT)
 	t.run(4, 1)
@@ -26,11 +25,10 @@ func build(b: LevelBuilder) -> void:
 	t.beam(12, 1)
 	t.run(3, 1)
 	t.tip("Stay on the beam")
-	t.run(3, 1)
-	t.bounce(3)
-	t.gap(3.5)
-	t.run(5, 1)
-	t.tip("Bounce up, jump the gap")
+	t.ice(8, 1)
+	t.turn(Trail.LEFT)
+	t.ice(8, 1)
+	t.tip("Brake before the corner")
 	t.run(3, 1)
 	t.mover(10, 6)
 	t.run(5, 1)

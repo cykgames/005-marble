@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Aurora Veil 6/36, tier 2): laser_field, dark_crumbles, fan_lift, turn_loop, run.
+## Generated (Aurora Veil 6/48, tier 2): laser_field, dark_crumbles, fan_lift, veil_glide, turntable.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Veil Lasers"
 	hint = "Wait for the dark. Ride the updraft. Northern lights, unreliable footing."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 26
-	silver_time = 41.6
+	gold_time = 28.5
+	silver_time = 45.6
 	dark = true
 
 
@@ -28,13 +28,13 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("Ride the updraft")
 	t.run(4, 1)
-	t.turn(Trail.RIGHT)
+	t.tip("The veil carries gliders")
+	t.glide(6.0, 2.5)
+	t.run(8, 2)
+	t.run(3, 1)
+	t.turntable(2.8, 1.1)
 	t.run(4, 1)
-	t.turn(Trail.RIGHT)
-	t.run(4, 1)
-	t.tip("Follow the turns")
-	t.run(8, 3)
-	t.tip("A clean roll")
-	t.trap(PowerUps.Kind.HEAVY)
+	t.tip("The floor turns under you")
+	t.trap(PowerUps.Kind.DIZZY)
 	t.finish()
 	b.scenery(4012)

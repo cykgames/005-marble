@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Tidal Reef 20/36, tier 2): reef_cannon, ferry_pair, bounce_up, fan_lift, mud_pit.
+## Generated (Tidal Reef 20/48, tier 2): reef_cannon, ferry_pair, run, fan_lift, jet_run.
 
 
 func _init() -> void:
 	id = &"tr_20"
 	title = "Coral Cannon"
-	hint = "Aim for the far ledge. The pad throws you up. Salt spray and slick stone."
+	hint = "Aim for the far ledge. A clean roll. Salt spray and slick stone."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 39.8
-	silver_time = 63.7
+	gold_time = 39.2
+	silver_time = 62.7
 
 
 func build(b: LevelBuilder) -> void:
@@ -24,18 +24,16 @@ func build(b: LevelBuilder) -> void:
 	t.mover(8, 7.0)
 	t.run(5, 1)
 	t.checkpoint()
-	t.run(3, 1)
-	t.bounce(3)
-	t.run(4, 1)
-	t.tip("The pad throws you up")
+	t.run(12, 3)
+	t.tip("A clean roll")
 	t.run(3, 1)
 	t.fan(4)
 	t.run(4, 1)
 	t.tip("Ride the updraft")
 	t.run(3, 1)
-	t.mud(10)
+	t.jet(12, 10)
 	t.run(4, 1)
-	t.tip("The tar slows you down")
+	t.tip("The current pushes you along")
 	t.trap(PowerUps.Kind.DIZZY)
 	t.finish()
 	b.scenery(3026)

@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 24/36, tier 1): ice_turn, step_climb, beam_narrow, zigzag.
+## Generated (Glassworks 24/48, tier 1): ice_turn, step_climb, beam_narrow, ferry.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Prism Turn"
 	hint = "Brake before the corner. Stay on the beam. Shard and shimmer, mind the seams."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 21.6
-	silver_time = 34.6
+	gold_time = 26.8
+	silver_time = 42.9
 
 
 func build(b: LevelBuilder) -> void:
@@ -27,14 +27,9 @@ func build(b: LevelBuilder) -> void:
 	t.beam(14, 2)
 	t.run(3, 1)
 	t.tip("Stay on the beam")
-	t.secret_side(-1)
-	t.run(4, 1)
-	t.gap(2.5)
 	t.run(3, 1)
-	t.turn(Trail.RIGHT)
-	t.run(4, 1)
-	t.gap(2.5)
-	t.run(4, 1)
-	t.tip("Zigzag onward")
+	t.mover(8, 7)
+	t.run(5, 1)
+	t.tip("The platform will not wait")
 	t.finish()
 	b.scenery(30)

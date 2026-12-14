@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 40/48, tier 2): step_climb, crumble_cross, belt_ride, arena, patrol_run.
+## Generated (Verdant Deep 40/48, tier 2): step_climb, crumble_cross, belt_ride, key_gate, turn_loop.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Fern Steps"
 	hint = "Climb as you go. The belt carries you. The undergrowth fights back."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 29
-	silver_time = 46.4
+	gold_time = 23.6
+	silver_time = 37.8
 
 
 func build(b: LevelBuilder) -> void:
@@ -24,18 +24,21 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.belt(10, false, 6)
+	t.belt(12, false, 6)
 	t.run(4, 1)
 	t.tip("The belt carries you")
-	t.run(3, 1)
-	t.arena(14.0, 6, 2)
 	t.run(4, 1)
-	t.tip("Clear the ring")
+	t.key()
+	t.gate()
 	t.run(4, 1)
-	t.patrol(3.0, 2.8)
+	t.tip("The key opens the gate")
+	t.secret_side(1)
 	t.run(4, 1)
-	t.tip("Dodge the patrol")
-	t.trap(PowerUps.Kind.DIZZY)
-	t.power(PowerUps.Kind.SHIELD)
+	t.turn(Trail.RIGHT)
+	t.run(4, 1)
+	t.turn(Trail.RIGHT)
+	t.run(4, 1)
+	t.tip("Follow the turns")
+	t.trap(PowerUps.Kind.SLOW)
 	t.finish()
 	b.scenery(1046)

@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Tidal Reef 6/36, tier 1): ferry, turn_loop, fan_bridge, bounce_up.
+## Generated (Tidal Reef 6/48, tier 1): ferry, turn_loop, ferry_pair, bounce_up.
 
 
 func _init() -> void:
 	id = &"tr_06"
 	title = "Pearl Ferry"
-	hint = "The platform will not wait. Fan up, bridge across. The reef wakes with the tide."
+	hint = "The platform will not wait. Two ferries, no hurry. The reef wakes with the tide."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 29.8
-	silver_time = 47.7
+	gold_time = 37.8
+	silver_time = 60.5
 
 
 func build(b: LevelBuilder) -> void:
@@ -25,10 +25,11 @@ func build(b: LevelBuilder) -> void:
 	t.secret_guard(3.0, 3.6)
 	t.checkpoint()
 	t.run(3, 1)
-	t.fan(3)
-	t.bridge(12, 5, 2)
+	t.mover(6, 7.0)
 	t.run(4, 1)
-	t.tip("Fan up, bridge across")
+	t.mover(6, 7.0)
+	t.run(5, 1)
+	t.tip("Two ferries, no hurry")
 	t.run(3, 1)
 	t.bounce(2.5)
 	t.run(4, 1)

@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 28/36, tier 2): run, laser_mover, dark_crumbles, zigzag, gap_hop.
+## Generated (Aurora Veil 28/48, tier 2): run, laser_mover, veil_glide, dark_crumbles, gap_hop.
 
 
 func _init() -> void:
 	id = &"av_28"
-	title = "Nimbus Zigzag"
-	hint = "A clean roll. The dark hides the tiles. Dark, bright, and slightly sideways."
+	title = "Polar Lasers"
+	hint = "A clean roll. Glide the long way down. Dark, bright, and slightly sideways."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 36
-	silver_time = 57.6
+	gold_time = 35.4
+	silver_time = 56.6
 	dark = true
 
 
@@ -21,18 +21,14 @@ func build(b: LevelBuilder) -> void:
 	t.lasers(2, 4.5)
 	t.run(4, 1)
 	t.checkpoint()
+	t.run(4, 1)
+	t.tip("The veil carries gliders")
+	t.glide(6.0, 2.5)
+	t.run(8, 2)
 	t.run(3, 1)
 	t.tip("Tiles you can only see in the dark")
 	t.crumbles(6, false)
 	t.run(4, 1)
-	t.run(4, 1)
-	t.gap(3)
-	t.run(3, 1)
-	t.turn(Trail.RIGHT)
-	t.run(4, 1)
-	t.gap(3)
-	t.run(4, 1)
-	t.tip("Zigzag onward")
 	t.run(4, 1)
 	t.gap(3.5)
 	t.run(5, 1)

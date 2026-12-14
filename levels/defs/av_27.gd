@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 27/36, tier 2): laser_mover, beam_narrow, dark_crumbles, ferry, run.
+## Generated (Aurora Veil 27/48, tier 2): laser_mover, beam_narrow, patrol_run, ferry, run.
 
 
 func _init() -> void:
 	id = &"av_27"
-	title = "Polar Lasers"
-	hint = "The lasers wait for no platform. The dark hides the tiles. Northern lights, unreliable footing."
+	title = "Comet Lasers"
+	hint = "The lasers wait for no platform. Dodge the patrol. Northern lights, unreliable footing."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 42.1
-	silver_time = 67.4
+	gold_time = 37.7
+	silver_time = 60.3
 	dark = true
 
 
@@ -23,10 +23,10 @@ func build(b: LevelBuilder) -> void:
 	t.beam(10, 2)
 	t.run(3, 1)
 	t.checkpoint()
-	t.run(3, 1)
-	t.tip("Tiles you can only see in the dark")
-	t.crumbles(6, false)
 	t.run(4, 1)
+	t.patrol(3.0, 2.8)
+	t.run(4, 1)
+	t.tip("Dodge the patrol")
 	t.run(3, 1)
 	t.mover(10, 6)
 	t.run(5, 1)

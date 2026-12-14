@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 36/36, tier 2): turn_loop, slalom, gap_hop, ferry, step_climb.
+## Generated (Glassworks 36/48, tier 2): turn_loop, slalom, gap_hop, bounce_gap, step_climb.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Prism Loop"
 	hint = "Follow the turns. Mind the gaps. Shard and shimmer, mind the seams."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 31.3
-	silver_time = 50.1
+	gold_time = 23.8
+	silver_time = 38.1
 
 
 func build(b: LevelBuilder) -> void:
@@ -28,9 +28,10 @@ func build(b: LevelBuilder) -> void:
 	t.run(5, 1)
 	t.tip("Mind the gaps")
 	t.run(3, 1)
-	t.mover(10, 6)
+	t.bounce(3)
+	t.gap(3.5)
 	t.run(5, 1)
-	t.tip("The platform will not wait")
+	t.tip("Bounce up, jump the gap")
 	t.run(4, 1)
 	t.step(1)
 	t.run(4, 1)

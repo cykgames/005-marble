@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 35/36, tier 2): gap_hop, slalom, crumble_cross, sentry_run, belt_crumble.
+## Generated (Verdant Deep 35/48, tier 2): gap_hop, slalom, crumble_cross, drop_run, bounce_gap.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Root Leap"
 	hint = "Mind the gaps. The tiles will not hold. Green closes in behind you."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 30.3
-	silver_time = 48.5
+	gold_time = 26.8
+	silver_time = 42.9
 
 
 func build(b: LevelBuilder) -> void:
@@ -26,15 +26,16 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("The tiles will not hold")
 	t.run(4, 1)
-	t.sentry(0.0, 3.0, 12)
+	t.drop(2)
 	t.run(4, 1)
-	t.tip("The sentry shoots on a timer")
+	t.drop(2)
+	t.run(4, 1)
+	t.tip("Roll off the edges")
 	t.run(3, 1)
-	t.belt(8, false, 6)
-	t.crumbles(4)
-	t.run(4, 1)
-	t.tip("The belt feeds the crumble")
-	t.secret_below(1)
-	t.trap(PowerUps.Kind.DIZZY)
+	t.bounce(3)
+	t.gap(3.5)
+	t.run(5, 1)
+	t.tip("Bounce up, jump the gap")
+	t.trap(PowerUps.Kind.SLOW)
 	t.finish()
 	b.scenery(1041)

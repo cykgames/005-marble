@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Tidal Reef 12/36, tier 1): ferry_pair, bridge_build, step_climb, bounce_up.
+## Generated (Tidal Reef 12/48, tier 1): ferry_pair, bridge_build, step_climb, zigzag.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Pearl Ferries"
 	hint = "Two ferries, no hurry. Climb as you go. The reef wakes with the tide."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 32.8
-	silver_time = 52.5
+	gold_time = 35.4
+	silver_time = 56.6
 
 
 func build(b: LevelBuilder) -> void:
@@ -29,9 +29,13 @@ func build(b: LevelBuilder) -> void:
 	t.step(0.8)
 	t.run(4, 1)
 	t.tip("Climb as you go")
-	t.run(3, 1)
-	t.bounce(2.5)
 	t.run(4, 1)
-	t.tip("The pad throws you up")
+	t.gap(2.5)
+	t.run(3, 1)
+	t.turn(Trail.RIGHT)
+	t.run(4, 1)
+	t.gap(2.5)
+	t.run(4, 1)
+	t.tip("Zigzag onward")
 	t.finish()
 	b.scenery(3018)

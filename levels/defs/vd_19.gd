@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 19/36, tier 2): turn_loop, slalom, zigzag, patrol_run, arena.
+## Generated (Verdant Deep 19/48, tier 2): turn_loop, slalom, zigzag, step_climb, arena.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Mossy Loop"
 	hint = "Follow the turns. Zigzag onward. The undergrowth fights back."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 30.8
-	silver_time = 49.3
+	gold_time = 31.6
+	silver_time = 50.6
 
 
 func build(b: LevelBuilder) -> void:
@@ -32,9 +32,11 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("Zigzag onward")
 	t.run(4, 1)
-	t.patrol(3.0, 2.8)
+	t.step(1)
 	t.run(4, 1)
-	t.tip("Dodge the patrol")
+	t.step(1)
+	t.run(4, 1)
+	t.tip("Climb as you go")
 	t.run(3, 1)
 	t.arena(14.0, 6, 2)
 	t.run(4, 1)

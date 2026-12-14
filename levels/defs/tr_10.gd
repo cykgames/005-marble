@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Tidal Reef 10/36, tier 1): drop_run, belt_ride, bounce_up, zigzag.
+## Generated (Tidal Reef 10/48, tier 1): drop_run, belt_ride, run, zigzag.
 
 
 func _init() -> void:
 	id = &"tr_10"
 	title = "Spray Descent"
-	hint = "Roll off the edges. The pad throws you up. Low water, long jumps."
+	hint = "Roll off the edges. A clean roll. Low water, long jumps."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 19.6
-	silver_time = 31.4
+	gold_time = 20.2
+	silver_time = 32.3
 
 
 func build(b: LevelBuilder) -> void:
@@ -23,17 +23,16 @@ func build(b: LevelBuilder) -> void:
 	t.belt(12, false, 5)
 	t.run(4, 1)
 	t.checkpoint()
-	t.run(3, 1)
-	t.bounce(2.5)
-	t.run(4, 1)
-	t.tip("The pad throws you up")
+	t.run(10, 3)
+	t.tip("A clean roll")
 	t.run(4, 1)
 	t.gap(2.5)
 	t.run(3, 1)
-	t.turn(Trail.LEFT)
+	t.turn(Trail.RIGHT)
 	t.run(4, 1)
 	t.gap(2.5)
 	t.run(4, 1)
 	t.tip("Zigzag onward")
+	t.secret_below(1)
 	t.finish()
 	b.scenery(3016)

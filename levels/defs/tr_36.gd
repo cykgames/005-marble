@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Tidal Reef 36/36, tier 2): bounce_up, step_climb, drop_run, zigzag, ferry.
+## Generated (Tidal Reef 36/48, tier 2): bounce_up, step_climb, ice_lane, zigzag, ferry.
 
 
 func _init() -> void:
 	id = &"tr_36"
 	title = "Pearl Steps"
-	hint = "The pad throws you up. Roll off the edges. The reef wakes with the tide."
+	hint = "The pad throws you up. Ice keeps your speed. The reef wakes with the tide."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 28
-	silver_time = 44.8
+	gold_time = 27.6
+	silver_time = 44.2
 
 
 func build(b: LevelBuilder) -> void:
@@ -23,12 +23,8 @@ func build(b: LevelBuilder) -> void:
 	t.step(1)
 	t.run(4, 1)
 	t.checkpoint()
-	t.run(4, 1)
-	t.drop(2)
-	t.run(4, 1)
-	t.drop(2)
-	t.run(4, 1)
-	t.tip("Roll off the edges")
+	t.ice(10, 3)
+	t.tip("Ice keeps your speed")
 	t.run(4, 1)
 	t.gap(3)
 	t.run(3, 1)
@@ -41,6 +37,6 @@ func build(b: LevelBuilder) -> void:
 	t.mover(10, 6)
 	t.run(5, 1)
 	t.tip("The platform will not wait")
-	t.trap(PowerUps.Kind.DIZZY)
+	t.trap(PowerUps.Kind.SLOW)
 	t.finish()
 	b.scenery(3042)

@@ -68,7 +68,7 @@ func _ready() -> void:
 	if _wants(list, "mats"):
 		_sec_mats()
 	if _wants(list, "gimmick"):
-		_sec_gimmick()
+		await _sec_gimmick()
 	if _wants(list, "fx"):
 		_sec_fx()
 	if _wants(list, "ui"):
@@ -284,6 +284,16 @@ func _sec_pool() -> void:
 	var budget := -1
 	if pool.has_method("particle_budget"):
 		budget = int(pool.call("particle_budget"))
+		# Independent recount: derive the cap from the pool's own published
+		# constants instead of trusting the internal _budget the pool computed
+		# (W1 critique 2/6: the old assertion compared the pool's number with
+		# itself, so a wrong per-kind amount could never be caught).
+		var expect_budget := (int(pool.get("SPRAY_AMOUNT"))
+				+ int(pool.get("PUFF_AMOUNT")) + int(pool.get("SPARK_AMOUNT"))) \
+				* int(pool.get("SLOTS"))
+		_expect(budget == expect_budget,
+				"FxPool budget matches an independent recount (%d == %d)" \
+				% [budget, expect_budget])
 	_expect(budget >= 0 and budget <= PARTICLE_BUDGET,
 			"FxPool reports a particle budget within cap (%d <= %d)" % [
 				budget, PARTICLE_BUDGET])

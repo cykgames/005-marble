@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 11/36, tier 0): bridge_build, ramp_climb, ice_turn.
+## Generated (Glassworks 11/48, tier 0): bridge_build, ramp_climb, ice_turn.
 
 
 func _init() -> void:

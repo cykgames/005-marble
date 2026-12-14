@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 8/36, tier 0): ice_turn, ice_lane, ferry.
+## Generated (Glassworks 8/48, tier 0): ice_turn, ice_lane, ferry.
 
 
 func _init() -> void:

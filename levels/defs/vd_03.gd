@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 3/36, tier 1): patrol_run, slalom, turn_loop, drop_run.
+## Generated (Verdant Deep 3/48, tier 1): patrol_run, slalom, turn_loop, ferry.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Vine Watch"
 	hint = "Dodge the patrol. Follow the turns. Root and vine, do not stumble."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 19.8
-	silver_time = 31.7
+	gold_time = 26.6
+	silver_time = 42.6
 
 
 func build(b: LevelBuilder) -> void:
@@ -22,16 +22,15 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.checkpoint()
 	t.run(4, 1)
-	t.turn(Trail.LEFT)
+	t.turn(Trail.RIGHT)
 	t.run(4, 1)
-	t.turn(Trail.LEFT)
+	t.turn(Trail.RIGHT)
 	t.run(4, 1)
 	t.tip("Follow the turns")
-	t.run(4, 1)
-	t.drop(1.5)
-	t.run(4, 1)
-	t.drop(1.5)
-	t.run(4, 1)
-	t.tip("Roll off the edges")
+	t.run(3, 1)
+	t.mover(8, 7)
+	t.run(5, 1)
+	t.tip("The platform will not wait")
+	t.secret_below(1)
 	t.finish()
 	b.scenery(1009)

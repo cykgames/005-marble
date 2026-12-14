@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 22/36, tier 1): slalom, gap_hop, ice_lane, laser_field.
+## Generated (Glassworks 22/48, tier 1): slalom, gap_hop, ice_lane, beam_narrow.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Crystal Weave"
 	hint = "Weave between the blocks. Ice keeps your speed. Glass underfoot, nothing wasted."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 25.6
-	silver_time = 41
+	gold_time = 21.8
+	silver_time = 34.9
 
 
 func build(b: LevelBuilder) -> void:
@@ -17,17 +17,16 @@ func build(b: LevelBuilder) -> void:
 	t.run(3, 1)
 	t.slalom(4)
 	t.run(4, 1)
-	t.secret_side(-1)
 	t.run(4, 1)
 	t.gap(3)
 	t.run(5, 1)
 	t.checkpoint()
-	t.ice(14, 1)
+	t.ice(10, 2)
 	t.tip("Ice keeps your speed")
 	t.run(3, 1)
-	t.lasers(3, 4.5)
-	t.run(4, 1)
-	t.tip("Wait for the dark")
+	t.beam(14, 1)
+	t.run(3, 1)
+	t.tip("Stay on the beam")
 	t.power(PowerUps.Kind.GRIP)
 	t.finish()
 	b.scenery(28)

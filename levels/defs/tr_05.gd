@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Tidal Reef 5/36, tier 1): turn_loop, zigzag, ferry, fan_bridge.
+## Generated (Tidal Reef 5/48, tier 1): turn_loop, zigzag, ferry, jet_run.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Harbor Loop"
 	hint = "Follow the turns. The platform will not wait. Salt spray and slick stone."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 32.4
-	silver_time = 51.8
+	gold_time = 27.8
+	silver_time = 44.5
 
 
 func build(b: LevelBuilder) -> void:
@@ -32,9 +32,8 @@ func build(b: LevelBuilder) -> void:
 	t.run(5, 1)
 	t.tip("The platform will not wait")
 	t.run(3, 1)
-	t.fan(3)
-	t.bridge(12, 5, 2)
+	t.jet(14, 8.5)
 	t.run(4, 1)
-	t.tip("Fan up, bridge across")
+	t.tip("The current pushes you along")
 	t.finish()
 	b.scenery(3011)

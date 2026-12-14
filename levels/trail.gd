@@ -245,6 +245,47 @@ func mover(travel: float, period: float = 8.0) -> void:
 	way(1.5)
 
 
+## A turntable [param radius] across, let into the floor of the stretch being
+## laid.
+##
+## The disc is built flush with the deck — [method LevelBuilder.turntable]
+## lowers it by half its own thickness — and there is ordinary floor underneath
+## the whole stretch, so the gimmick is a tile that turns under the marble
+## rather than a gap it has to be ridden across. A marble that fights the spin
+## loses a second of steering; a marble that ignores it is carried a little
+## sideways and keeps rolling. Neither can end the run, which is the bar every
+## recipe in the generator has to clear.
+func turntable(radius: float = 2.6, spin_rate: float = 0.9) -> void:
+	_clear_end()
+	var span := radius * 2.0 + 2.0
+	var centre := pt(span / 2.0)
+	# [method LevelBuilder.turntable] drops the disc by half its own thickness so
+	# its deck lands level with the point it is given. Lifting that point by the
+	# same quarter puts the plate proud of the floor it is set into, which is
+	# both what a turntable looks like and a step small enough to ignore.
+	b.turntable(centre + Vector3.UP * 0.25, radius, spin_rate)
+	b.gem(centre + Vector3.UP * 0.9)
+	way(span / 2.0, 0.0, "MP")
+	_slab(span)
+	_end()
+
+
+## A current of air [param length] long, blowing along the path at
+## [param speed]. It pushes the way the course is already going, so it is a
+## tailwind and not a hazard: the stretch reads as fast, and a marble that does
+## nothing at all still arrives. The jet is counted as a probe assist, the same
+## as a boost pad.
+func jet(length: float, speed: float = 9.0) -> void:
+	_clear_end()
+	for index in 2:
+		var ahead := length * (index + 1.0) / 3.0
+		b.gem(pt(ahead))
+		way(ahead)
+	b.jet(pt(length / 2.0), AHEAD[heading], width, length, speed)
+	_slab(length)
+	_end()
+
+
 ## A hard-light bridge [param length] long, and the button that builds it,
 ## on the floor just behind the cursor. With [param seconds] it is a race.
 func bridge(length: float, seconds: float = 0.0, gems: int = 1) -> void:

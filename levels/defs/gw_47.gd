@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 47/48, tier 2): bumper_alley, bounce_up, ferry, bridge_build, laser_field.
+## Generated (Glassworks 47/48, tier 2): bumper_alley, bounce_up, ferry, step_climb, laser_field.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Vapor Bumpers"
 	hint = "The bumpers scatter you. The platform will not wait. Every pane remembers a footprint."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 35.2
-	silver_time = 56.3
+	gold_time = 33.4
+	silver_time = 53.4
 
 
 func build(b: LevelBuilder) -> void:
@@ -25,10 +25,12 @@ func build(b: LevelBuilder) -> void:
 	t.mover(10, 6)
 	t.run(5, 1)
 	t.tip("The platform will not wait")
-	t.run(3, 1)
-	t.bridge(14, 0.0, 2)
 	t.run(4, 1)
-	t.tip("The button builds the bridge")
+	t.step(1)
+	t.run(4, 1)
+	t.step(1)
+	t.run(4, 1)
+	t.tip("Climb as you go")
 	t.run(3, 1)
 	t.lasers(3, 4)
 	t.run(4, 1)

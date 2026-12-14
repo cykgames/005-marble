@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Glassworks 37/48, tier 2): fan_lift, zigzag, bridge_build, laser_field, fan_bridge.
+## Generated (Glassworks 37/48, tier 2): fan_lift, zigzag, bridge_build, slalom, crumble_cross.
 
 
 func _init() -> void:
 	id = &"gw_37"
-	title = "Mirror Fan"
+	title = "Shard Fan"
 	hint = "Ride the updraft. The button builds the bridge. Glass underfoot, nothing wasted."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 32.8
-	silver_time = 52.5
+	gold_time = 29.2
+	silver_time = 46.7
 
 
 func build(b: LevelBuilder) -> void:
@@ -20,7 +20,7 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.gap(3)
 	t.run(3, 1)
-	t.turn(Trail.LEFT)
+	t.turn(Trail.RIGHT)
 	t.run(4, 1)
 	t.gap(3)
 	t.run(4, 1)
@@ -30,13 +30,13 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("The button builds the bridge")
 	t.run(3, 1)
-	t.lasers(3, 4)
+	t.slalom(5)
 	t.run(4, 1)
-	t.tip("Wait for the dark")
+	t.tip("Weave between the blocks")
 	t.run(3, 1)
-	t.fan(3.5)
-	t.bridge(12, 4.5, 2)
+	t.crumbles(5)
 	t.run(4, 1)
+	t.tip("The tiles will not hold")
 	t.trap(PowerUps.Kind.HEAVY)
 	t.finish()
 	b.scenery(43)

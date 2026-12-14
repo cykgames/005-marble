@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 21/36, tier 2): gap_hop, beam_narrow, crumble_cross, patrol_run, bridge_race.
+## Generated (Aurora Veil 21/48, tier 2): gap_hop, beam_narrow, sentry_run, patrol_run, bridge_race.
 
 
 func _init() -> void:
 	id = &"av_21"
-	title = "Comet Leap"
-	hint = "Mind the gaps. The tiles will not hold. Northern lights, unreliable footing."
+	title = "Comet Watch"
+	hint = "Mind the gaps. The sentry shoots on a timer. Northern lights, unreliable footing."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 29.9
-	silver_time = 47.8
+	gold_time = 26.1
+	silver_time = 41.8
 	dark = true
 
 
@@ -22,14 +22,13 @@ func build(b: LevelBuilder) -> void:
 	t.beam(12, 1)
 	t.run(3, 1)
 	t.checkpoint()
-	t.run(3, 1)
-	t.crumbles(5)
 	t.run(4, 1)
-	t.tip("The tiles will not hold")
+	t.sentry(0.0, 3.0, 12)
+	t.run(4, 1)
+	t.tip("The sentry shoots on a timer")
 	t.run(4, 1)
 	t.patrol(3.0, 2.8)
 	t.run(4, 1)
-	t.tip("Dodge the patrol")
 	t.run(3, 1)
 	t.bridge(12, 4.5, 2)
 	t.run(4, 1)

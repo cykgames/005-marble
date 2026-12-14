@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 9/36, tier 2): ferry, sentry_run, laser_mover, zigzag, laser_field.
+## Generated (Aurora Veil 9/48, tier 2): ferry, sentry_run, dark_crumbles, laser_field, step_climb.
 
 
 func _init() -> void:
 	id = &"av_09"
-	title = "Comet Lasers"
-	hint = "The platform will not wait. The lasers wait for no platform. Northern lights, unreliable footing."
+	title = "Comet Ferry"
+	hint = "The platform will not wait. The dark hides the tiles. Northern lights, unreliable footing."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 43.7
-	silver_time = 69.9
+	gold_time = 34.2
+	silver_time = 54.7
 	dark = true
 
 
@@ -23,21 +23,19 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.mover(8, 7.0)
-	t.lasers(2, 4.5)
+	t.tip("Tiles you can only see in the dark")
+	t.crumbles(6, false)
 	t.run(4, 1)
-	t.tip("The lasers wait for no platform")
-	t.run(4, 1)
-	t.gap(3)
-	t.run(3, 1)
-	t.turn(Trail.RIGHT)
-	t.run(4, 1)
-	t.gap(3)
-	t.run(4, 1)
-	t.tip("Zigzag onward")
 	t.run(3, 1)
 	t.lasers(3, 4)
 	t.run(4, 1)
-	t.trap(PowerUps.Kind.DIZZY)
+	t.tip("Wait for the dark")
+	t.run(4, 1)
+	t.step(1)
+	t.run(4, 1)
+	t.step(1)
+	t.run(4, 1)
+	t.tip("Climb as you go")
+	t.trap(PowerUps.Kind.HEAVY)
 	t.finish()
 	b.scenery(4015)

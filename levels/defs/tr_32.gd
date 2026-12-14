@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Tidal Reef 32/36, tier 2): ferry, zigzag, run, step_climb, mud_pit.
+## Generated (Tidal Reef 32/48, tier 2): ferry, zigzag, drop_run, fan_bridge, bounce_up.
 
 
 func _init() -> void:
 	id = &"tr_32"
 	title = "Coral Ferry"
-	hint = "The platform will not wait. A clean roll. Salt spray and slick stone."
+	hint = "The platform will not wait. Roll off the edges. Salt spray and slick stone."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 30.8
-	silver_time = 49.3
+	gold_time = 34.4
+	silver_time = 55
 
 
 func build(b: LevelBuilder) -> void:
@@ -25,19 +25,21 @@ func build(b: LevelBuilder) -> void:
 	t.gap(3)
 	t.run(4, 1)
 	t.checkpoint()
-	t.run(10, 1)
-	t.tip("A clean roll")
 	t.run(4, 1)
-	t.step(1)
+	t.drop(2)
 	t.run(4, 1)
-	t.step(1)
+	t.drop(2)
 	t.run(4, 1)
-	t.tip("Climb as you go")
+	t.tip("Roll off the edges")
 	t.run(3, 1)
-	t.mud(6)
+	t.fan(3.5)
+	t.bridge(12, 4.5, 2)
 	t.run(4, 1)
-	t.tip("The tar slows you down")
-	t.secret_below(1)
-	t.trap(PowerUps.Kind.DIZZY)
+	t.tip("Fan up, bridge across")
+	t.run(3, 1)
+	t.bounce(3)
+	t.run(4, 1)
+	t.tip("The pad throws you up")
+	t.trap(PowerUps.Kind.HEAVY)
 	t.finish()
 	b.scenery(3038)

@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 38/48, tier 2): bounce_gap, ferry, ramp_climb, fan_lift, bumper_alley.
+## Generated (Glassworks 38/48, tier 2): bounce_gap, ferry, ramp_climb, slalom, bumper_alley.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Mirror Bounce"
 	hint = "Bounce up, jump the gap. Take the slope. Every pane remembers a footprint."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 29.5
-	silver_time = 47.2
+	gold_time = 34.5
+	silver_time = 55.2
 
 
 func build(b: LevelBuilder) -> void:
@@ -27,9 +27,9 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("Take the slope")
 	t.run(3, 1)
-	t.fan(4)
+	t.slalom(5)
 	t.run(4, 1)
-	t.tip("Ride the updraft")
+	t.tip("Weave between the blocks")
 	t.run(3, 1)
 	t.bumpers(5)
 	t.run(4, 1)

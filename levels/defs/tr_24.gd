@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Tidal Reef 24/36, tier 2): bridge_build, bounce_up, drop_run, belt_ride, fan_lift.
+## Generated (Tidal Reef 24/48, tier 2): bridge_build, bounce_up, belt_ride, bounce_gap, fan_lift.
 
 
 func _init() -> void:
 	id = &"tr_24"
-	title = "Pearl Bridge"
-	hint = "The button builds the bridge. Roll off the edges. The reef wakes with the tide."
+	title = "Kelp Bounce"
+	hint = "The button builds the bridge. The belt carries you. The reef wakes with the tide."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 20.8
-	silver_time = 33.3
+	gold_time = 20.5
+	silver_time = 32.8
 
 
 func build(b: LevelBuilder) -> void:
@@ -21,16 +21,14 @@ func build(b: LevelBuilder) -> void:
 	t.bounce(3)
 	t.run(4, 1)
 	t.checkpoint()
-	t.run(4, 1)
-	t.drop(2)
-	t.run(4, 1)
-	t.drop(2)
-	t.run(4, 1)
-	t.tip("Roll off the edges")
 	t.run(3, 1)
 	t.belt(10, false, 6)
 	t.run(4, 1)
 	t.tip("The belt carries you")
+	t.run(3, 1)
+	t.bounce(3)
+	t.gap(3.5)
+	t.run(5, 1)
 	t.run(3, 1)
 	t.fan(4)
 	t.run(4, 1)

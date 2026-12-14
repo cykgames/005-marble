@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 18/36, tier 2): key_gate, arena, run, step_climb, gap_hop.
+## Generated (Verdant Deep 18/48, tier 2): key_gate, arena, run, bounce_up, gap_hop.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Canopy Lock"
 	hint = "The key opens the gate. A clean roll. Root and vine, do not stumble."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 25.1
-	silver_time = 40.2
+	gold_time = 23.3
+	silver_time = 37.3
 
 
 func build(b: LevelBuilder) -> void:
@@ -21,15 +21,14 @@ func build(b: LevelBuilder) -> void:
 	t.run(3, 1)
 	t.arena(14.0, 6, 2)
 	t.run(4, 1)
+	t.secret_below(-1)
 	t.checkpoint()
-	t.run(12, 3)
+	t.run(8, 3)
 	t.tip("A clean roll")
+	t.run(3, 1)
+	t.bounce(3)
 	t.run(4, 1)
-	t.step(1)
-	t.run(4, 1)
-	t.step(1)
-	t.run(4, 1)
-	t.tip("Climb as you go")
+	t.tip("The pad throws you up")
 	t.run(4, 1)
 	t.gap(3.5)
 	t.run(5, 1)

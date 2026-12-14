@@ -1,22 +1,23 @@
 extends LevelDef
-## Generated (Glassworks 42/48, tier 2): ice_turn, beam_narrow, fan_lift, ramp_climb, laser_field.
+## Generated (Glassworks 42/48, tier 2): ice_turn, beam_narrow, fan_lift, slalom, fan_bridge.
 
 
 func _init() -> void:
 	id = &"gw_42"
-	title = "Frost Turn"
+	title = "Prism Fan"
 	hint = "Brake before the corner. Ride the updraft. Shard and shimmer, mind the seams."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 25.4
-	silver_time = 40.6
+	gold_time = 30.6
+	silver_time = 49
 
 
 func build(b: LevelBuilder) -> void:
 	var t := Trail.new(b)
 	t.start()
 	t.ice(8, 1)
-	t.turn(Trail.RIGHT)
+	t.turn(Trail.LEFT)
 	t.ice(8, 1)
+	t.secret_side(-1)
 	t.run(3, 1)
 	t.beam(10, 2)
 	t.run(3, 1)
@@ -26,13 +27,13 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("Ride the updraft")
 	t.run(3, 1)
-	t.ramp(8, 3)
+	t.slalom(5)
 	t.run(4, 1)
-	t.tip("Take the slope")
+	t.tip("Weave between the blocks")
 	t.run(3, 1)
-	t.lasers(3, 4)
+	t.fan(3.5)
+	t.bridge(10, 4.5, 2)
 	t.run(4, 1)
-	t.tip("Wait for the dark")
 	t.trap(PowerUps.Kind.HEAVY)
 	t.power(PowerUps.Kind.GRIP)
 	t.finish()

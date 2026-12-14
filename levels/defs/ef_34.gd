@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Ember Foundry 34/36, tier 2): gap_hop, beam_narrow, sentry_run, belt_crumble, bumper_alley.
+## Generated (Ember Foundry 34/48, tier 2): gap_hop, beam_narrow, sentry_run, belt_crumble, bumper_alley.
 
 
 func _init() -> void:

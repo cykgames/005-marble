@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 42/48, tier 2): veil_glide, dark_crumbles, crumble_cross, patrol_run, bridge_race.
+## Generated (Aurora Veil 42/48, tier 2): veil_glide, dark_crumbles, sentry_run, patrol_run, bridge_race.
 
 
 func _init() -> void:
 	id = &"av_42"
 	title = "Veil Glide"
-	hint = "Glide the long way down. The tiles will not hold. Northern lights, unreliable footing."
+	hint = "Glide the long way down. The sentry shoots on a timer. Northern lights, unreliable footing."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 33
-	silver_time = 52.8
+	gold_time = 29.2
+	silver_time = 46.7
 	dark = true
 
 
@@ -24,13 +24,13 @@ func build(b: LevelBuilder) -> void:
 	t.crumbles(6, false)
 	t.run(4, 1)
 	t.checkpoint()
-	t.run(3, 1)
-	t.crumbles(5)
 	t.run(4, 1)
+	t.sentry(0.0, 3.0, 12)
+	t.run(4, 1)
+	t.tip("The sentry shoots on a timer")
 	t.run(4, 1)
 	t.patrol(3.0, 2.8)
 	t.run(4, 1)
-	t.tip("Dodge the patrol")
 	t.run(3, 1)
 	t.bridge(10, 4.5, 2)
 	t.run(4, 1)

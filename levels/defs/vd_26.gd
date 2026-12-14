@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 26/36, tier 2): mud_pit, sentry_run, turn_loop, belt_crumble, key_gate.
+## Generated (Verdant Deep 26/48, tier 2): mud_pit, sentry_run, turn_loop, drop_run, key_gate.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Thorn Tar"
 	hint = "The tar slows you down. Follow the turns. Green closes in behind you."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 24.6
-	silver_time = 39.4
+	gold_time = 20.6
+	silver_time = 33
 
 
 func build(b: LevelBuilder) -> void:
@@ -27,16 +27,18 @@ func build(b: LevelBuilder) -> void:
 	t.turn(Trail.RIGHT)
 	t.run(4, 1)
 	t.tip("Follow the turns")
-	t.run(3, 1)
-	t.belt(8, false, 6)
-	t.crumbles(4)
 	t.run(4, 1)
-	t.tip("The belt feeds the crumble")
+	t.drop(2)
+	t.run(4, 1)
+	t.drop(2)
+	t.run(4, 1)
+	t.tip("Roll off the edges")
 	t.run(4, 1)
 	t.key()
 	t.gate()
 	t.run(4, 1)
 	t.tip("The key opens the gate")
-	t.trap(PowerUps.Kind.DIZZY)
+	t.secret_below(-1)
+	t.trap(PowerUps.Kind.SLOW)
 	t.finish()
 	b.scenery(1032)

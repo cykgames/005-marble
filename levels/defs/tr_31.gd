@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Tidal Reef 31/36, tier 2): bounce_up, belt_ride, run, drop_run, bridge_build.
+## Generated (Tidal Reef 31/48, tier 2): bounce_up, belt_ride, fan_bridge, bridge_build, turn_loop.
 
 
 func _init() -> void:
 	id = &"tr_31"
 	title = "Tide Belt"
-	hint = "The pad throws you up. A clean roll. Low water, long jumps."
+	hint = "The pad throws you up. Fan up, bridge across. Low water, long jumps."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 21.4
-	silver_time = 34.2
+	gold_time = 28.2
+	silver_time = 45.1
 	gravity_scale = 0.75
 
 
@@ -22,19 +22,22 @@ func build(b: LevelBuilder) -> void:
 	t.belt(10, false, 6)
 	t.run(4, 1)
 	t.checkpoint()
-	t.run(10, 3)
-	t.tip("A clean roll")
-	t.secret_guard(3.0, 3.6)
+	t.run(3, 1)
+	t.fan(3.5)
+	t.bridge(12, 4.5, 2)
 	t.run(4, 1)
-	t.drop(2)
-	t.run(4, 1)
-	t.drop(2)
-	t.run(4, 1)
-	t.tip("Roll off the edges")
+	t.tip("Fan up, bridge across")
 	t.run(3, 1)
 	t.bridge(14, 0.0, 2)
 	t.run(4, 1)
 	t.tip("The button builds the bridge")
-	t.trap(PowerUps.Kind.SLOW)
+	t.secret_below(1)
+	t.run(4, 1)
+	t.turn(Trail.RIGHT)
+	t.run(4, 1)
+	t.turn(Trail.RIGHT)
+	t.run(4, 1)
+	t.tip("Follow the turns")
+	t.trap(PowerUps.Kind.HEAVY)
 	t.finish()
 	b.scenery(3037)

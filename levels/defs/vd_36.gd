@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 36/36, tier 2): step_climb, run, ferry, gap_hop, turn_loop.
+## Generated (Verdant Deep 36/48, tier 2): step_climb, run, ferry, bounce_gap, key_gate.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Canopy Steps"
 	hint = "Climb as you go. The platform will not wait. Root and vine, do not stumble."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 26.9
-	silver_time = 43
+	gold_time = 26.1
+	silver_time = 41.8
 
 
 func build(b: LevelBuilder) -> void:
@@ -20,22 +20,22 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.step(1)
 	t.run(4, 1)
-	t.run(10, 2)
+	t.run(12, 2)
 	t.checkpoint()
 	t.run(3, 1)
 	t.mover(10, 6)
 	t.run(5, 1)
 	t.tip("The platform will not wait")
-	t.run(4, 1)
+	t.run(3, 1)
+	t.bounce(3)
 	t.gap(3.5)
 	t.run(5, 1)
-	t.tip("Mind the gaps")
+	t.tip("Bounce up, jump the gap")
 	t.run(4, 1)
-	t.turn(Trail.RIGHT)
+	t.key()
+	t.gate()
 	t.run(4, 1)
-	t.turn(Trail.RIGHT)
-	t.run(4, 1)
-	t.tip("Follow the turns")
+	t.tip("The key opens the gate")
 	t.trap(PowerUps.Kind.DIZZY)
 	t.finish()
 	b.scenery(1042)

@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 1/36, tier 0): zigzag, bumper_alley, bridge_build.
+## Generated (Glassworks 1/48, tier 0): zigzag, bumper_alley, bridge_build.
 
 
 func _init() -> void:

@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Ember Foundry 19/36, tier 2): crumble_cross, laser_field, belt_crumble, slalom, bridge_race.
+## Generated (Ember Foundry 19/48, tier 2): crumble_cross, laser_field, belt_crumble, slalom, bridge_race.
 
 
 func _init() -> void:

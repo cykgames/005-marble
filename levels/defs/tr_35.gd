@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Tidal Reef 35/36, tier 2): bridge_build, gap_hop, bounce_gap, fan_bridge, zigzag.
+## Generated (Tidal Reef 35/48, tier 2): bridge_build, gap_hop, bounce_up, jet_run, zigzag.
 
 
 func _init() -> void:
 	id = &"tr_35"
 	title = "Harbor Bridge"
-	hint = "The button builds the bridge. Bounce up, jump the gap. Salt spray and slick stone."
+	hint = "The button builds the bridge. The pad throws you up. Salt spray and slick stone."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 29
-	silver_time = 46.4
+	gold_time = 23.3
+	silver_time = 37.3
 	gravity_scale = 0.75
 
 
@@ -24,14 +24,12 @@ func build(b: LevelBuilder) -> void:
 	t.checkpoint()
 	t.run(3, 1)
 	t.bounce(3)
-	t.gap(3.5)
-	t.run(5, 1)
-	t.tip("Bounce up, jump the gap")
-	t.run(3, 1)
-	t.fan(3.5)
-	t.bridge(12, 4.5, 2)
 	t.run(4, 1)
-	t.tip("Fan up, bridge across")
+	t.tip("The pad throws you up")
+	t.run(3, 1)
+	t.jet(12, 10)
+	t.run(4, 1)
+	t.tip("The current pushes you along")
 	t.run(4, 1)
 	t.gap(3)
 	t.run(3, 1)

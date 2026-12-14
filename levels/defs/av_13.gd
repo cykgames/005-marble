@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 13/36, tier 2): gap_hop, crumble_cross, fan_lift, step_climb, ferry.
+## Generated (Aurora Veil 13/48, tier 2): gap_hop, crumble_cross, turntable, sentry_run, turn_loop.
 
 
 func _init() -> void:
 	id = &"av_13"
 	title = "Aurora Leap"
-	hint = "Mind the gaps. Ride the updraft. Dark, bright, and slightly sideways."
+	hint = "Mind the gaps. The floor turns under you. Dark, bright, and slightly sideways."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 29.3
-	silver_time = 46.9
+	gold_time = 22.8
+	silver_time = 36.5
 	dark = true
 
 
@@ -23,19 +23,19 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.fan(4)
+	t.turntable(2.8, 1.1)
 	t.run(4, 1)
-	t.tip("Ride the updraft")
+	t.tip("The floor turns under you")
 	t.run(4, 1)
-	t.step(1)
+	t.sentry(0.0, 3.0, 12)
 	t.run(4, 1)
-	t.step(1)
+	t.tip("The sentry shoots on a timer")
 	t.run(4, 1)
-	t.tip("Climb as you go")
-	t.run(3, 1)
-	t.mover(10, 6)
-	t.run(5, 1)
-	t.tip("The platform will not wait")
+	t.turn(Trail.LEFT)
+	t.run(4, 1)
+	t.turn(Trail.LEFT)
+	t.run(4, 1)
+	t.tip("Follow the turns")
 	t.trap(PowerUps.Kind.SLOW)
 	t.power(PowerUps.Kind.FLARE)
 	t.finish()

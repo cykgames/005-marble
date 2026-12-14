@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 39/48, tier 2): ferry, slalom, gap_hop, key_gate, patrol_run.
+## Generated (Verdant Deep 39/48, tier 2): ferry, slalom, gap_hop, bounce_gap, patrol_run.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Vine Ferry"
 	hint = "The platform will not wait. Mind the gaps. Root and vine, do not stumble."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 29.7
-	silver_time = 47.5
+	gold_time = 30.2
+	silver_time = 48.3
 
 
 func build(b: LevelBuilder) -> void:
@@ -25,11 +25,11 @@ func build(b: LevelBuilder) -> void:
 	t.gap(3.5)
 	t.run(5, 1)
 	t.tip("Mind the gaps")
-	t.run(4, 1)
-	t.key()
-	t.gate()
-	t.run(4, 1)
-	t.tip("The key opens the gate")
+	t.run(3, 1)
+	t.bounce(3)
+	t.gap(3.5)
+	t.run(5, 1)
+	t.tip("Bounce up, jump the gap")
 	t.run(4, 1)
 	t.patrol(3.0, 2.8)
 	t.run(4, 1)

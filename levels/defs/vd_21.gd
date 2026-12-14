@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 21/36, tier 2): sentry_run, arena, turn_loop, drop_run, crumble_cross.
+## Generated (Verdant Deep 21/48, tier 2): sentry_run, arena, turn_loop, belt_crumble, slalom.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Fern Watch"
 	hint = "The sentry shoots on a timer. Follow the turns. Root and vine, do not stumble."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 28
-	silver_time = 44.8
+	gold_time = 33
+	silver_time = 52.8
 
 
 func build(b: LevelBuilder) -> void:
@@ -27,17 +27,16 @@ func build(b: LevelBuilder) -> void:
 	t.turn(Trail.RIGHT)
 	t.run(4, 1)
 	t.tip("Follow the turns")
-	t.run(4, 1)
-	t.drop(2)
-	t.run(4, 1)
-	t.drop(2)
-	t.run(4, 1)
-	t.tip("Roll off the edges")
 	t.run(3, 1)
-	t.crumbles(5)
+	t.belt(8, false, 6)
+	t.crumbles(4)
 	t.run(4, 1)
-	t.tip("The tiles will not hold")
-	t.trap(PowerUps.Kind.SLOW)
+	t.tip("The belt feeds the crumble")
+	t.run(3, 1)
+	t.slalom(5)
+	t.run(4, 1)
+	t.tip("Weave between the blocks")
+	t.trap(PowerUps.Kind.DIZZY)
 	t.power(PowerUps.Kind.SHIELD)
 	t.finish()
 	b.scenery(1027)

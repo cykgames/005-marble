@@ -57,6 +57,13 @@ const RECIPES := {
 		["shard", 6], ["column", 4], ["rod", 4], ["windbreak", 3]],
 }
 
+## Props short enough to stand at the very edge of the course without hiding
+## any of it. Everything else is placed far enough away to stay a skyline.
+const LOW_KINDS: Array[String] = [
+	"bush", "flower", "hay", "fern", "mushroom", "scree", "drift", "dune",
+	"disc", "mound", "kelp", "coral", "ring", "breakwater", "fence", "cactus",
+]
+
 var _buckets: Dictionary = {}
 var _kinds := {}
 var _instances := 0
@@ -96,6 +103,15 @@ static func build(parent: Node3D, biome: Biome, seed: int, span: Vector3,
 	}
 
 
+## How far a ray leaving the middle of the course along [param direction] has
+## to travel before it is clear of the course's bounding box.
+static func _clear_of(span: Vector3, direction: Vector3) -> float:
+	var half := span * 0.5
+	var along_x := absf(half.x / maxf(absf(direction.x), 0.0001))
+	var along_z := absf(half.z / maxf(absf(direction.z), 0.0001))
+	return maxf(along_x, along_z)
+
+
 func _init(biome: Biome) -> void:
 	# Shared materials: one per colour and roughness for the whole level, and
 	# every prop in the level points at the same handful of objects.
@@ -119,9 +135,20 @@ func _place_prop(kind: String, rng: RandomNumberGenerator, span: Vector3,
 		center: Vector3) -> void:
 	_kinds[kind] = true
 	var angle := rng.randf() * TAU
-	var reach := maxf(span.x, span.z) * 0.5
-	var out := reach + 6.0 + rng.randf() * maxf(18.0, reach * 0.9)
-	var at := center + Vector3(cos(angle) * out, 0.0, sin(angle) * out)
+	var dir := Vector3(cos(angle), 0.0, sin(angle))
+	# Two bands instead of one. Everything used to land at least six units clear
+	# of the course and out to twice its size again, which left a bare moat all
+	# the way round and pushed most of the scenery too far off to read as
+	# anything but a silhouette. The low props now also fill the ring right at
+	# the edge of the course; the tall stuff keeps its distance and stays the
+	# skyline. Distances are measured to the edge of the bounding box along the
+	# prop's own bearing, so a long thin course does not get bushes on its
+	# platforms just because its corners are far out.
+	var clear := _clear_of(span, dir)
+	var low := LOW_KINDS.has(kind)
+	var out := clear + (2.5 if low else 6.0) \
+			+ rng.randf() * maxf(7.0 if low else 18.0, clear * (0.4 if low else 0.9))
+	var at := center + Vector3(dir.x * out, 0.0, dir.z * out)
 	var size := 0.75 + rng.randf() * 0.9
 	var yaw := rng.randf_range(-0.6, 0.6)
 	match kind:
@@ -365,7 +392,25 @@ func _place_prop(kind: String, rng: RandomNumberGenerator, span: Vector3,
 		"windbreak":
 			_put(_box(), _structure, at + Vector3.UP * 2.2,
 					Vector3(6.0 * size, 4.4, 0.4), Vector3(0.0, yaw, 0.12))
+		"cactus":
+			# Was missing, so every cactus in the desert and the canyon fell
+			# through to the catch-all below and drew a one-metre grey cube — the
+			# one prop in the game that looked nothing like its name.
+			_put(_cylinder(), _foliage, at + Vector3.UP * 1.5 * size,
+					Vector3(0.7 * size, 3.0 * size, 0.7 * size))
+			for arm in 2:
+				var aside := 1.0 if arm == 0 else -1.0
+				var lift := 1.3 + float(arm) * 0.8
+				_put(_cylinder(), _foliage, at + Vector3(aside * 0.75 * size,
+						lift * size, 0.0), Vector3(0.42 * size, 0.85 * size, 0.42 * size),
+						Vector3(0.0, 0.0, aside * 1.5708))
+				_put(_cylinder(), _foliage, at + Vector3(aside * 1.05 * size,
+						(lift + 0.85) * size, 0.0),
+						Vector3(0.42 * size, 1.15 * size, 0.42 * size))
 		_:
+			# Only reachable if a recipe names a kind with no arm above. A plain
+			# rock is the least wrong thing to draw, but it is a bug: every kind in
+			# RECIPES needs a case here.
 			_put(_box(), _rock, at + Vector3.UP * 0.6, Vector3.ONE * size)
 
 

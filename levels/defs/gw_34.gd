@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 34/36, tier 2): step_climb, crumble_cross, ramp_climb, fan_bridge, ferry.
+## Generated (Glassworks 34/48, tier 2): step_climb, crumble_cross, ramp_climb, bounce_gap, laser_field.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Crystal Steps"
 	hint = "Climb as you go. Take the slope. Glass underfoot, nothing wasted."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 36.8
-	silver_time = 58.9
+	gold_time = 27.5
+	silver_time = 44
 
 
 func build(b: LevelBuilder) -> void:
@@ -28,15 +28,15 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("Take the slope")
 	t.run(3, 1)
-	t.fan(3.5)
-	t.bridge(10, 4.5, 2)
-	t.run(4, 1)
-	t.tip("Fan up, bridge across")
-	t.run(3, 1)
-	t.mover(10, 6)
+	t.bounce(3)
+	t.gap(3.5)
 	t.run(5, 1)
-	t.tip("The platform will not wait")
-	t.trap(PowerUps.Kind.HEAVY)
+	t.tip("Bounce up, jump the gap")
+	t.run(3, 1)
+	t.lasers(3, 4)
+	t.run(4, 1)
+	t.tip("Wait for the dark")
+	t.trap(PowerUps.Kind.DIZZY)
 	t.power(PowerUps.Kind.GRIP)
 	t.finish()
 	b.scenery(40)

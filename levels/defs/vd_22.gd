@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 22/36, tier 2): sentry_run, step_climb, zigzag, drop_run, mud_pit.
+## Generated (Verdant Deep 22/48, tier 2): sentry_run, step_climb, zigzag, belt_ride, turn_loop.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Root Watch"
 	hint = "The sentry shoots on a timer. Zigzag onward. The undergrowth fights back."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 24
-	silver_time = 38.4
+	gold_time = 22.4
+	silver_time = 35.8
 
 
 func build(b: LevelBuilder) -> void:
@@ -26,21 +26,22 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.gap(3)
 	t.run(3, 1)
-	t.turn(Trail.RIGHT)
+	t.turn(Trail.LEFT)
 	t.run(4, 1)
 	t.gap(3)
 	t.run(4, 1)
 	t.tip("Zigzag onward")
-	t.run(4, 1)
-	t.drop(2)
-	t.run(4, 1)
-	t.drop(2)
-	t.run(4, 1)
-	t.tip("Roll off the edges")
 	t.run(3, 1)
-	t.mud(10)
+	t.belt(12, false, 6)
 	t.run(4, 1)
-	t.tip("The tar slows you down")
-	t.trap(PowerUps.Kind.DIZZY)
+	t.tip("The belt carries you")
+	t.run(4, 1)
+	t.turn(Trail.RIGHT)
+	t.run(4, 1)
+	t.turn(Trail.RIGHT)
+	t.run(4, 1)
+	t.tip("Follow the turns")
+	t.secret_below(-1)
+	t.trap(PowerUps.Kind.HEAVY)
 	t.finish()
 	b.scenery(1028)

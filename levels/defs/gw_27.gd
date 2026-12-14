@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Glassworks 27/36, tier 2): bounce_gap, ice_lane, ramp_climb, bridge_build, turn_loop.
+## Generated (Glassworks 27/48, tier 2): bounce_gap, ice_lane, turntable, ramp_climb, bridge_build.
 
 
 func _init() -> void:
 	id = &"gw_27"
 	title = "Shard Bounce"
-	hint = "Bounce up, jump the gap. Take the slope. Shard and shimmer, mind the seams."
+	hint = "Bounce up, jump the gap. The floor turns under you. Shard and shimmer, mind the seams."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 22.5
-	silver_time = 36
+	gold_time = 23
+	silver_time = 36.8
 
 
 func build(b: LevelBuilder) -> void:
@@ -21,6 +21,10 @@ func build(b: LevelBuilder) -> void:
 	t.ice(14, 2)
 	t.checkpoint()
 	t.run(3, 1)
+	t.turntable(2.8, 1.1)
+	t.run(4, 1)
+	t.tip("The floor turns under you")
+	t.run(3, 1)
 	t.ramp(8, 3)
 	t.run(4, 1)
 	t.tip("Take the slope")
@@ -28,13 +32,6 @@ func build(b: LevelBuilder) -> void:
 	t.bridge(14, 0.0, 2)
 	t.run(4, 1)
 	t.tip("The button builds the bridge")
-	t.run(4, 1)
-	t.turn(Trail.RIGHT)
-	t.run(4, 1)
-	t.turn(Trail.RIGHT)
-	t.run(4, 1)
-	t.tip("Follow the turns")
-	t.secret_side(1)
-	t.trap(PowerUps.Kind.HEAVY)
+	t.trap(PowerUps.Kind.DIZZY)
 	t.finish()
 	b.scenery(33)

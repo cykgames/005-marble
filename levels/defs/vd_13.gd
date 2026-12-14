@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Verdant Deep 13/36, tier 2): crumble_cross, key_gate, bounce_gap, mud_pit, step_climb.
+## Generated (Verdant Deep 13/48, tier 2): crumble_cross, key_gate, jet_run, mud_pit, turn_loop.
 
 
 func _init() -> void:
 	id = &"vd_13"
 	title = "Mossy Crumble"
-	hint = "The tiles will not hold. Bounce up, jump the gap. The undergrowth fights back."
+	hint = "The tiles will not hold. The current pushes you along. The undergrowth fights back."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 24.5
-	silver_time = 39.2
+	gold_time = 26.6
+	silver_time = 42.6
 
 
 func build(b: LevelBuilder) -> void:
@@ -23,20 +23,19 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.bounce(3)
-	t.gap(3.5)
-	t.run(5, 1)
-	t.tip("Bounce up, jump the gap")
+	t.jet(14, 10)
+	t.run(4, 1)
+	t.tip("The current pushes you along")
 	t.run(3, 1)
 	t.mud(8)
 	t.run(4, 1)
 	t.tip("The tar slows you down")
 	t.run(4, 1)
-	t.step(1)
+	t.turn(Trail.LEFT)
 	t.run(4, 1)
-	t.step(1)
+	t.turn(Trail.LEFT)
 	t.run(4, 1)
-	t.tip("Climb as you go")
+	t.tip("Follow the turns")
 	t.trap(PowerUps.Kind.DIZZY)
 	t.finish()
 	b.scenery(1019)

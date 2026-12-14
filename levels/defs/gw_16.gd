@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 16/36, tier 1): ice_turn, fan_lift, slalom, crumble_cross.
+## Generated (Glassworks 16/48, tier 1): ice_turn, fan_lift, slalom, bridge_build.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Crystal Turn"
 	hint = "Brake before the corner. Weave between the blocks. Glass underfoot, nothing wasted."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 22.8
-	silver_time = 36.5
+	gold_time = 21.8
+	silver_time = 34.9
 
 
 func build(b: LevelBuilder) -> void:
@@ -26,8 +26,8 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("Weave between the blocks")
 	t.run(3, 1)
-	t.crumbles(4)
+	t.bridge(12, 0.0, 2)
 	t.run(4, 1)
-	t.tip("The tiles will not hold")
+	t.tip("The button builds the bridge")
 	t.finish()
 	b.scenery(22)

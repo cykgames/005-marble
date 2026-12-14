@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 26/36, tier 2): zigzag, turn_loop, sentry_run, bridge_race, step_climb.
+## Generated (Aurora Veil 26/48, tier 2): zigzag, turn_loop, fan_lift, bridge_race, step_climb.
 
 
 func _init() -> void:
 	id = &"av_26"
 	title = "Polar Zigzag"
-	hint = "Zigzag onward. The sentry shoots on a timer. The veil hides the way down."
+	hint = "Zigzag onward. Ride the updraft. The veil hides the way down."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 27.4
-	silver_time = 43.8
+	gold_time = 27.2
+	silver_time = 43.5
 	dark = true
 	wind = Vector3(2, 0.0, 0.0)
 
@@ -29,10 +29,10 @@ func build(b: LevelBuilder) -> void:
 	t.turn(Trail.LEFT)
 	t.run(4, 1)
 	t.checkpoint()
+	t.run(3, 1)
+	t.fan(4)
 	t.run(4, 1)
-	t.sentry(0.0, 3.0, 12)
-	t.run(4, 1)
-	t.tip("The sentry shoots on a timer")
+	t.tip("Ride the updraft")
 	t.run(3, 1)
 	t.bridge(12, 4.5, 2)
 	t.run(4, 1)

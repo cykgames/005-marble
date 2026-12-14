@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Tidal Reef 44/48, tier 2): bounce_up, turn_loop, gap_hop, fan_bridge, bridge_build.
+## Generated (Tidal Reef 44/48, tier 2): bounce_up, turn_loop, fan_lift, jet_run, bridge_build.
 
 
 func _init() -> void:
 	id = &"tr_44"
 	title = "Spray Loop"
-	hint = "The pad throws you up. Mind the gaps. Salt spray and slick stone."
+	hint = "The pad throws you up. Ride the updraft. Salt spray and slick stone."
 	biome = preload("res://resources/biomes/tidal.tres")
-	gold_time = 26.5
-	silver_time = 42.4
+	gold_time = 20.4
+	silver_time = 32.6
 
 
 func build(b: LevelBuilder) -> void:
@@ -23,15 +23,14 @@ func build(b: LevelBuilder) -> void:
 	t.turn(Trail.RIGHT)
 	t.run(4, 1)
 	t.checkpoint()
-	t.run(4, 1)
-	t.gap(3.5)
-	t.run(5, 1)
-	t.tip("Mind the gaps")
 	t.run(3, 1)
-	t.fan(3.5)
-	t.bridge(10, 4.5, 2)
+	t.fan(4)
 	t.run(4, 1)
-	t.tip("Fan up, bridge across")
+	t.tip("Ride the updraft")
+	t.run(3, 1)
+	t.jet(10, 10)
+	t.run(4, 1)
+	t.tip("The current pushes you along")
 	t.run(3, 1)
 	t.bridge(12, 0.0, 2)
 	t.run(4, 1)

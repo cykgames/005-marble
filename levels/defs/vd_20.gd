@@ -1,20 +1,19 @@
 extends LevelDef
-## Generated (Verdant Deep 20/36, tier 2): bounce_up, arena, bounce_gap, run, belt_ride.
+## Generated (Verdant Deep 20/48, tier 2): bounce_up, arena, jet_run, sentry_run, turn_loop.
 
 
 func _init() -> void:
 	id = &"vd_20"
 	title = "Thorn Bounce"
-	hint = "The pad throws you up. Bounce up, jump the gap. Green closes in behind you."
+	hint = "The pad throws you up. The current pushes you along. Green closes in behind you."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 25.9
-	silver_time = 41.4
+	gold_time = 25
+	silver_time = 40
 
 
 func build(b: LevelBuilder) -> void:
 	var t := Trail.new(b)
 	t.start()
-	t.secret_behind()
 	t.run(3, 1)
 	t.bounce(3)
 	t.run(4, 1)
@@ -23,15 +22,20 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.bounce(3)
-	t.gap(3.5)
-	t.run(5, 1)
-	t.run(12, 1)
-	t.tip("A clean roll")
-	t.run(3, 1)
-	t.belt(12, false, 6)
+	t.jet(10, 10)
 	t.run(4, 1)
-	t.tip("The belt carries you")
+	t.tip("The current pushes you along")
+	t.secret_guard(3.0, 3.6)
+	t.run(4, 1)
+	t.sentry(0.0, 3.0, 12)
+	t.run(4, 1)
+	t.tip("The sentry shoots on a timer")
+	t.run(4, 1)
+	t.turn(Trail.RIGHT)
+	t.run(4, 1)
+	t.turn(Trail.RIGHT)
+	t.run(4, 1)
+	t.tip("Follow the turns")
 	t.trap(PowerUps.Kind.SLOW)
 	t.power(PowerUps.Kind.SHIELD)
 	t.finish()

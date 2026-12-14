@@ -11,10 +11,6 @@ extends Resource
 ## scenery (what stands around the course). The atmosphere block is applied by
 ## [class Atmosphere]; the scenery block is read by [class Scenery].
 
-## How far the eye can see before the fog takes over, and how thick that fog
-## is. A desert is clear for hundreds of units; a jungle closes in.
-enum Clarity { MISTY, SOFT, CLEAR }
-
 ## Which set of environment geometry stands around the course. One per biome,
 ## so a level's setting is recognisable with its colours turned off.
 enum SceneryStyle {
@@ -43,8 +39,23 @@ enum SceneryStyle {
 
 @export_group("Light")
 ## How bright the sun is. Night biomes drop this and let the marble's lamp do
-## the work, which is what makes a dark level feel dark instead of grey.
+## the work, which is what makes a dark level feel dark instead of grey. The
+## spread across the fifteen biomes is deliberately wide: 0.22 on Night against
+## 1.15 on Desert is most of what tells them apart before colour.
 @export_range(0.0, 2.0) var sun_energy: float = 0.85
+## Height of the sun above the horizon, degrees. Low angles rake the platforms
+## and pull long shadows; a night biome keeps it under the horizon line.
+@export_range(-30.0, 89.0) var sun_elevation: float = 42.0
+## Compass bearing the sun stands at, degrees. Changing it moves the shadows
+## without moving anything the player has to land on.
+@export_range(0.0, 360.0) var sun_azimuth: float = 35.0
+## False where there is no sun to see. The procedural sky draws its sun disc
+## whenever this is on, so a night or moonlit course with it left true gets a
+## noon sun sitting in a starry sky.
+@export var sun_disc: bool = true
+## How much of the surface shader's grain, tile jitter and bevel to draw. Ice
+## and polished metal want a near-flat sheet; rock and soil want the detail.
+@export_range(0.0, 1.5) var surface_detail: float = 1.0
 ## How polished the floors and the walls are. Metal biomes go low and shiny.
 @export_range(0.0, 1.0) var ground_roughness: float = 0.8
 @export_range(0.0, 1.0) var ground_metallic: float = 0.0
@@ -67,14 +78,24 @@ var accent_on: bool:
 @export_range(0.0, 0.4) var sheen_alpha: float = 0.05
 
 @export_group("Atmosphere")
-## How thick the aerial haze is. 0 is a vacuum; 1 is the old flat behaviour.
+## How thick the aerial haze is at its strongest. In the depth mode this game
+## ships on it is the ceiling of the fog's opacity: 1.0 swallows a distant
+## platform completely, 0.3 only greys it.
 @export_range(0.0, 3.0) var fog_density: float = 1.0
-## Height the ground haze stops reaching, and how much of it sits down there.
+## Height the ground haze is fullest at. Above it the haze thins away at the
+## rate below, which is what puts a band of mist along the deck instead of a
+## flat wash over the whole frame.
 @export_range(0.0, 80.0) var fog_height: float = 10.0
+## How fast the haze thins above [member fog_height]. Kept small on purpose:
+## a strong value clears the air above the course and the scenery pops back
+## out of the haze it was supposed to be standing in.
 @export_range(0.0, 1.0) var fog_height_density: float = 0.3
-## Where the depth haze starts and where it has swallowed everything.
-@export_range(0.0, 200.0) var fog_near: float = 55.0
-@export_range(0.0, 900.0) var fog_far: float = 260.0
+## Where the depth haze starts and where it has swallowed everything. These are
+## measured against the chase camera, which sees a few tens of units down a
+## course: a begin past ~40 is a number no player ever reaches, and the fog
+## might as well not be switched on.
+@export_range(0.0, 200.0) var fog_near: float = 22.0
+@export_range(0.0, 900.0) var fog_far: float = 130.0
 ## How much of the sky's light reaches the shaded side of everything.
 @export_range(0.0, 3.0) var ambient_energy: float = 1.0
 ## Bloom: how much light spills out of bright things, how much of the whole

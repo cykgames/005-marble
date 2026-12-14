@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 31/36, tier 2): gap_hop, step_climb, beam_narrow, bumper_alley, bridge_build.
+## Generated (Glassworks 31/48, tier 2): gap_hop, step_climb, beam_narrow, laser_field, bridge_build.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Mirror Leap"
 	hint = "Mind the gaps. Stay on the beam. Glass underfoot, nothing wasted."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 25.3
-	silver_time = 40.5
+	gold_time = 26.5
+	silver_time = 42.4
 
 
 func build(b: LevelBuilder) -> void:
@@ -28,9 +28,9 @@ func build(b: LevelBuilder) -> void:
 	t.run(3, 1)
 	t.tip("Stay on the beam")
 	t.run(3, 1)
-	t.bumpers(5)
+	t.lasers(3, 4)
 	t.run(4, 1)
-	t.tip("The bumpers scatter you")
+	t.tip("Wait for the dark")
 	t.run(3, 1)
 	t.bridge(12, 0.0, 2)
 	t.run(4, 1)

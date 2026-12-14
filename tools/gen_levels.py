@@ -44,7 +44,7 @@ CHAPTERS = [
                  "bumper_alley", "ferry", "bridge_build", "fan_lift",
                  "laser_field", "bounce_up", "ramp_climb", "gap_hop",
                  "step_climb", "turn_loop", "slalom", "zigzag",
-                 "bounce_gap", "fan_bridge"],
+                 "bounce_gap", "fan_bridge", "turntable"],
     },
     {
         "prefix": "vd", "name": "Verdant Deep", "biome": "jungle",
@@ -56,7 +56,7 @@ CHAPTERS = [
         "pool": ["mud_pit", "belt_ride", "bounce_up", "arena", "patrol_run",
                  "sentry_run", "key_gate", "crumble_cross", "gap_hop",
                  "step_climb", "drop_run", "ferry", "slalom", "zigzag",
-                 "turn_loop", "run", "belt_crumble", "bounce_gap"],
+                 "turn_loop", "run", "belt_crumble", "bounce_gap", "jet_run"],
     },
     {
         "prefix": "ef", "name": "Ember Foundry", "biome": "ember",
@@ -80,7 +80,7 @@ CHAPTERS = [
         "pool": ["ferry", "ferry_pair", "gap_hop", "drop_run", "fan_lift",
                  "bounce_up", "belt_ride", "ice_lane", "zigzag", "turn_loop",
                  "run", "step_climb", "bridge_build", "mud_pit",
-                 "reef_cannon", "bounce_gap", "fan_bridge"],
+                 "reef_cannon", "bounce_gap", "fan_bridge", "jet_run"],
     },
     {
         "prefix": "av", "name": "Aurora Veil", "biome": "aurora",
@@ -94,7 +94,7 @@ CHAPTERS = [
         "pool": ["bridge_race", "laser_field", "beam_narrow", "crumble_cross",
                  "ferry", "patrol_run", "sentry_run", "zigzag", "gap_hop",
                  "turn_loop", "run", "step_climb", "bounce_up", "fan_lift",
-                 "laser_mover", "dark_crumbles", "veil_glide"],
+                 "laser_mover", "dark_crumbles", "veil_glide", "turntable"],
     },
 ]
 
@@ -358,6 +358,30 @@ def rec_fan_bridge(rng, tier):
         7.0 + length, 5.0, "fan up, bridge across"
 
 
+# --- The two gimmicks that arrived after the chapters were first cut ---------
+#
+# A turntable and a jet are both aids. The disc turns under a marble that is
+# already standing on solid floor, and the current pushes the way the course is
+# already going. Neither can drop the marble, neither asks for a timed input, and
+# the difficulty probe counts both as assists, so they widen what a level looks
+# like without moving its difficulty at all.
+
+def rec_turntable(rng, tier):
+    radius = [2.4, 2.6, 2.8][min(tier, 2)]
+    rate = [0.7, 0.9, 1.15][min(tier, 2)]
+    return ["t.run(3, 1)", f"t.turntable({_f(radius)}, {_f(rate)})",
+            "t.run(4, 1)"], 9.0 + radius * 2.0, 0.0, \
+        "the floor turns under you"
+
+
+def rec_jet_run(rng, tier):
+    length = rng.choice([10.0, 12.0, 14.0])
+    speed = [7.0, 8.5, 10.0][min(tier, 2)]
+    return ["t.run(3, 1)", f"t.jet({_f(length)}, {_f(speed)})",
+            "t.run(4, 1)"], 7.0 + length, 0.0, \
+        "the current pushes you along"
+
+
 RECIPES = {
     "run": rec_run, "gap_hop": rec_gap_hop, "step_climb": rec_step_climb,
     "drop_run": rec_drop_run, "ice_lane": rec_ice_lane, "ice_turn": rec_ice_turn,
@@ -373,7 +397,8 @@ RECIPES = {
     "laser_mover": rec_laser_mover, "dark_crumbles": rec_dark_crumbles,
     "veil_glide": rec_veil_glide, "reef_cannon": rec_reef_cannon,
     "belt_crumble": rec_belt_crumble, "bounce_gap": rec_bounce_gap,
-    "fan_bridge": rec_fan_bridge,
+    "fan_bridge": rec_fan_bridge, "turntable": rec_turntable,
+    "jet_run": rec_jet_run,
 }
 
 # --- Level assembly -----------------------------------------------------------
@@ -404,7 +429,7 @@ MOTIF_NOUN = {
     "beam_narrow": "Beam", "turn_loop": "Loop", "zigzag": "Zigzag",
     "laser_mover": "Lasers", "dark_crumbles": "Crumble", "veil_glide": "Glide",
     "reef_cannon": "Cannon", "belt_crumble": "Belt", "bounce_gap": "Bounce",
-    "fan_bridge": "Fan",
+    "fan_bridge": "Fan", "turntable": "Turntable", "jet_run": "Current",
 }
 
 

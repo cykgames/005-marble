@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Glassworks 33/36, tier 2): ferry, ramp_climb, bridge_build, crumble_cross, bounce_up.
+## Generated (Glassworks 33/48, tier 2): ferry, ramp_climb, bridge_build, fan_lift, bounce_up.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Shard Ferry"
 	hint = "The platform will not wait. The button builds the bridge. Shard and shimmer, mind the seams."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 30.8
-	silver_time = 49.3
+	gold_time = 26.8
+	silver_time = 42.9
 
 
 func build(b: LevelBuilder) -> void:
@@ -27,9 +27,9 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("The button builds the bridge")
 	t.run(3, 1)
-	t.crumbles(5)
+	t.fan(4)
 	t.run(4, 1)
-	t.tip("The tiles will not hold")
+	t.tip("Ride the updraft")
 	t.run(3, 1)
 	t.bounce(3)
 	t.run(4, 1)

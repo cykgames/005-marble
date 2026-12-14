@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 16/36, tier 2): zigzag, patrol_run, run, sentry_run, crumble_cross.
+## Generated (Aurora Veil 16/48, tier 2): zigzag, patrol_run, fan_lift, crumble_cross, bounce_up.
 
 
 func _init() -> void:
 	id = &"av_16"
-	title = "Aurora Watch"
-	hint = "Zigzag onward. A clean roll. Dark, bright, and slightly sideways."
+	title = "Nimbus Zigzag"
+	hint = "Zigzag onward. Ride the updraft. Dark, bright, and slightly sideways."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 22.4
-	silver_time = 35.8
+	gold_time = 22
+	silver_time = 35.2
 	dark = true
 
 
@@ -18,7 +18,7 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.gap(3)
 	t.run(3, 1)
-	t.turn(Trail.RIGHT)
+	t.turn(Trail.LEFT)
 	t.run(4, 1)
 	t.gap(3)
 	t.run(4, 1)
@@ -26,16 +26,19 @@ func build(b: LevelBuilder) -> void:
 	t.patrol(3.0, 2.8)
 	t.run(4, 1)
 	t.checkpoint()
-	t.run(8, 2)
-	t.tip("A clean roll")
+	t.run(3, 1)
+	t.fan(4)
 	t.run(4, 1)
-	t.sentry(0.0, 3.0, 12)
-	t.run(4, 1)
+	t.tip("Ride the updraft")
 	t.run(3, 1)
 	t.crumbles(5)
 	t.run(4, 1)
 	t.tip("The tiles will not hold")
-	t.trap(PowerUps.Kind.SLOW)
+	t.run(3, 1)
+	t.bounce(3)
+	t.run(4, 1)
+	t.tip("The pad throws you up")
+	t.trap(PowerUps.Kind.HEAVY)
 	t.power(PowerUps.Kind.FLARE)
 	t.finish()
 	b.scenery(4022)

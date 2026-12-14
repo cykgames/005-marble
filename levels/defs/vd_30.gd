@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 30/36, tier 2): drop_run, belt_ride, crumble_cross, mud_pit, slalom.
+## Generated (Verdant Deep 30/48, tier 2): drop_run, belt_ride, crumble_cross, mud_pit, slalom.
 
 
 func _init() -> void:

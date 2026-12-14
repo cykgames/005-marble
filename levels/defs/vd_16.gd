@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 16/36, tier 2): turn_loop, arena, drop_run, key_gate, run.
+## Generated (Verdant Deep 16/48, tier 2): turn_loop, arena, drop_run, zigzag, belt_crumble.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Fern Loop"
 	hint = "Follow the turns. Roll off the edges. The undergrowth fights back."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 25
-	silver_time = 40
+	gold_time = 31.6
+	silver_time = 50.6
 
 
 func build(b: LevelBuilder) -> void:
@@ -31,12 +31,18 @@ func build(b: LevelBuilder) -> void:
 	t.tip("Roll off the edges")
 	t.secret_guard(3.0, 3.6)
 	t.run(4, 1)
-	t.key()
-	t.gate()
+	t.gap(3)
+	t.run(3, 1)
+	t.turn(Trail.RIGHT)
 	t.run(4, 1)
-	t.tip("The key opens the gate")
-	t.run(12, 1)
-	t.tip("A clean roll")
+	t.gap(3)
+	t.run(4, 1)
+	t.tip("Zigzag onward")
+	t.run(3, 1)
+	t.belt(8, false, 6)
+	t.crumbles(4)
+	t.run(4, 1)
+	t.tip("The belt feeds the crumble")
 	t.trap(PowerUps.Kind.HEAVY)
 	t.power(PowerUps.Kind.SHIELD)
 	t.finish()

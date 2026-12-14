@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Verdant Deep 11/36, tier 1): zigzag, belt_ride, bounce_gap, key_gate.
+## Generated (Verdant Deep 11/48, tier 1): zigzag, belt_ride, jet_run, slalom.
 
 
 func _init() -> void:
 	id = &"vd_11"
 	title = "Root Zigzag"
-	hint = "Zigzag onward. Bounce up, jump the gap. Green closes in behind you."
+	hint = "Zigzag onward. The current pushes you along. Green closes in behind you."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 19
-	silver_time = 30.4
+	gold_time = 24.2
+	silver_time = 38.7
 
 
 func build(b: LevelBuilder) -> void:
@@ -26,15 +26,13 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.bounce(2.5)
-	t.gap(3)
-	t.run(5, 1)
-	t.tip("Bounce up, jump the gap")
+	t.jet(10, 8.5)
 	t.run(4, 1)
-	t.key()
-	t.gate()
+	t.tip("The current pushes you along")
+	t.run(3, 1)
+	t.slalom(4)
 	t.run(4, 1)
-	t.tip("The key opens the gate")
-	t.secret_side(-1)
+	t.tip("Weave between the blocks")
+	t.secret_guard(3.0, 3.6)
 	t.finish()
 	b.scenery(1017)

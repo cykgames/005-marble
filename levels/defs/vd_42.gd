@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 42/48, tier 2): arena, zigzag, mud_pit, step_climb, crumble_cross.
+## Generated (Verdant Deep 42/48, tier 2): arena, zigzag, mud_pit, run, bounce_gap.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Canopy Ring"
 	hint = "Clear the ring. The tar slows you down. Root and vine, do not stumble."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 33.6
-	silver_time = 53.8
+	gold_time = 28.7
+	silver_time = 45.9
 
 
 func build(b: LevelBuilder) -> void:
@@ -24,23 +24,20 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.gap(3)
 	t.run(4, 1)
-	t.secret_side(-1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.mud(10)
+	t.mud(6)
 	t.run(4, 1)
 	t.tip("The tar slows you down")
-	t.run(4, 1)
-	t.step(1)
-	t.run(4, 1)
-	t.step(1)
-	t.run(4, 1)
-	t.tip("Climb as you go")
+	t.run(8, 3)
+	t.tip("A clean roll")
+	t.secret_below(-1)
 	t.run(3, 1)
-	t.crumbles(5)
-	t.run(4, 1)
-	t.tip("The tiles will not hold")
-	t.trap(PowerUps.Kind.HEAVY)
+	t.bounce(3)
+	t.gap(3.5)
+	t.run(5, 1)
+	t.tip("Bounce up, jump the gap")
+	t.trap(PowerUps.Kind.DIZZY)
 	t.power(PowerUps.Kind.SHIELD)
 	t.finish()
 	b.scenery(1048)

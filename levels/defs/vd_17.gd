@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 17/36, tier 2): belt_ride, crumble_cross, drop_run, sentry_run, gap_hop.
+## Generated (Verdant Deep 17/48, tier 2): belt_ride, crumble_cross, drop_run, ferry, gap_hop.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Root Belt"
 	hint = "The belt carries you. Roll off the edges. Green closes in behind you."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 23.7
-	silver_time = 37.9
+	gold_time = 31.7
+	silver_time = 50.7
 
 
 func build(b: LevelBuilder) -> void:
@@ -27,10 +27,10 @@ func build(b: LevelBuilder) -> void:
 	t.drop(2)
 	t.run(4, 1)
 	t.tip("Roll off the edges")
-	t.run(4, 1)
-	t.sentry(0.0, 3.0, 12)
-	t.run(4, 1)
-	t.tip("The sentry shoots on a timer")
+	t.run(3, 1)
+	t.mover(10, 6)
+	t.run(5, 1)
+	t.tip("The platform will not wait")
 	t.run(4, 1)
 	t.gap(3.5)
 	t.run(5, 1)

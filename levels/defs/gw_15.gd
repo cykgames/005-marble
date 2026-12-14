@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Glassworks 15/36, tier 1): zigzag, bridge_build, crumble_cross, beam_narrow.
+## Generated (Glassworks 15/48, tier 1): zigzag, bridge_build, crumble_cross, ferry.
 
 
 func _init() -> void:
 	id = &"gw_15"
-	title = "Crystal Zigzag"
+	title = "Shard Zigzag"
 	hint = "Zigzag onward. The tiles will not hold. Shard and shimmer, mind the seams."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 24.6
-	silver_time = 39.4
+	gold_time = 30.2
+	silver_time = 48.3
 
 
 func build(b: LevelBuilder) -> void:
@@ -21,6 +21,7 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.gap(2.5)
 	t.run(4, 1)
+	t.secret_below(1)
 	t.run(3, 1)
 	t.bridge(14, 0.0, 2)
 	t.run(4, 1)
@@ -30,8 +31,8 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.tip("The tiles will not hold")
 	t.run(3, 1)
-	t.beam(12, 1)
-	t.run(3, 1)
-	t.tip("Stay on the beam")
+	t.mover(8, 7)
+	t.run(5, 1)
+	t.tip("The platform will not wait")
 	t.finish()
 	b.scenery(21)

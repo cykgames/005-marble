@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Glassworks 21/36, tier 1): zigzag, gap_hop, laser_field, ferry.
+## Generated (Glassworks 21/48, tier 1): zigzag, gap_hop, laser_field, ramp_climb.
 
 
 func _init() -> void:
 	id = &"gw_21"
-	title = "Vapor Zigzag"
+	title = "Crystal Zigzag"
 	hint = "Zigzag onward. Wait for the dark. Shard and shimmer, mind the seams."
 	biome = preload("res://resources/biomes/glasshouse.tres")
-	gold_time = 30.6
-	silver_time = 49
+	gold_time = 24.4
+	silver_time = 39
 
 
 func build(b: LevelBuilder) -> void:
@@ -31,8 +31,8 @@ func build(b: LevelBuilder) -> void:
 	t.tip("Wait for the dark")
 	t.secret_guard(3.0, 3.6)
 	t.run(3, 1)
-	t.mover(8, 7)
-	t.run(5, 1)
-	t.tip("The platform will not wait")
+	t.ramp(8, 2.5)
+	t.run(4, 1)
+	t.tip("Take the slope")
 	t.finish()
 	b.scenery(27)

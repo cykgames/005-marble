@@ -77,11 +77,16 @@ func _ready() -> void:
 		_ring_materials.append(material)
 		_ring_clock.append(RING_LIFE)
 		_ring_scale.append(1.0)
-	_budget = (SPRAY_AMOUNT + PUFF_AMOUNT + SPARK_AMOUNT) * SLOTS + SLOTS
+	_budget = (SPRAY_AMOUNT + PUFF_AMOUNT + SPARK_AMOUNT) * SLOTS
 
 
 ## Everything the pool can have alive at once, in particles. The number the
 ## mobile budget is measured against.
+##
+## Counted from the three kinds' own ceilings, so it can be checked against the
+## emitters that were actually built. The rings are not in it: they are four
+## torus meshes, not particles, and counting them here is how the total came to
+## disagree with what the pool emitted.
 func particle_budget() -> int:
 	return _budget
 
@@ -103,13 +108,13 @@ func ring(at: Vector3, color: Color, spread: float = 1.0) -> void:
 
 ## A short, hard spray: a gem taken, a diamond taken, a bumper hit.
 func spray(at: Vector3, color: Color, power: float = 1.0) -> void:
-	_fire(_sprays, _next_spray, at, color, power)
+	_fire(_sprays, _next_spray, at, color, power, SPRAY_AMOUNT)
 	_next_spray = (_next_spray + 1) % _sprays.size()
 
 
 ## A slow cloud: a landing, a splash, something heavy settling.
 func puff(at: Vector3, color: Color) -> void:
-	_fire(_puffs, _next_puff, at, color, 1.0)
+	_fire(_puffs, _next_puff, at, color, 1.0, PUFF_AMOUNT)
 	_next_puff = (_next_puff + 1) % _puffs.size()
 
 
@@ -141,16 +146,19 @@ func _process(delta: float) -> void:
 			_rings[index].visible = false
 
 
+## Fires slot [param index] of [param emitters]. [param ceiling] is that kind's
+## own particle count: the burst is scaled by [param power] against the ceiling
+## it belongs to. It used to be scaled against the spray's, for every kind, so a
+## puff asked for twelve particles from a slot budgeted for eight and the pool's
+## reported budget was a number nothing in the pool agreed with.
 func _fire(emitters: Array[CPUParticles3D], index: int, at: Vector3,
-		color: Color, power: float) -> void:
+		color: Color, power: float, ceiling: int) -> void:
 	if emitters.is_empty():
 		return
 	var emitter := emitters[index]
 	emitter.global_position = at
 	emitter.color = color
-	# `power` scales the burst by changing the amount for this shot only; the
-	# slot's own ceiling is untouched, so the budget never moves.
-	emitter.amount = clampi(int(round(float(SPRAY_AMOUNT) * power)), 2, SPRAY_AMOUNT)
+	emitter.amount = clampi(int(round(float(ceiling) * power)), 2, ceiling)
 	emitter.restart()
 
 

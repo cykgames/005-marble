@@ -21,6 +21,13 @@ enum Surface {
 }
 
 const SHADER := preload("res://world/surface.gdshader")
+## The surface shader's own detail defaults, kept here so a biome's
+## [member Biome.surface_detail] scales the recipe the shader actually ships
+## with rather than a second copy of the numbers invented in this file.
+const JITTER_BASE := 0.09
+const GRAIN_BASE := 0.35
+const BEVEL_BASE := 0.09
+const BEVEL_LIGHT_BASE := 0.45
 const ICE_COLOR := Color(0.72, 0.9, 1.0)
 const HAZARD_COLOR := Color(1.0, 0.2, 0.2)
 const PORTAL_COLORS: Array[Color] = [
@@ -50,6 +57,9 @@ var jets: Array[CurrentJet] = []
 var secret_diamond: SecretDiamond = null
 ## True once any water has been placed, for the HUD's level conditions.
 var has_water: bool = false
+## True once [method scenery] has run for this level. The game uses it to tell
+## a level that chose its own decoration from one that never mentioned it.
+var scenery_placed: bool = false
 ## The line a test bot follows through the level, as "x,z,flags" waypoints,
 ## written by [Trail] as it lays the path. Nothing in the game reads it.
 var route := PackedStringArray()
@@ -82,15 +92,18 @@ func _init(parent: Node3D, biome: Biome) -> void:
 	_materials[Surface.FLOOR] = _surface_material(
 		biome.ground_color.darkened(0.12), biome.ground_color.lightened(0.06),
 		biome.ground_color.darkened(0.55),
-		biome.ground_roughness, biome.ground_metallic)
+		biome.ground_roughness, biome.ground_metallic, biome.surface_detail)
 	_materials[Surface.WALL] = _surface_material(
 		biome.rock_color, biome.rock_color.lightened(0.1), biome.rock_color.darkened(0.35),
-		biome.wall_roughness, biome.wall_metallic)
+		biome.wall_roughness, biome.wall_metallic, biome.surface_detail)
+	# Ice is a laid sheet: the grain and the grout bevel are the two things a
+	# frozen surface does not have, so it takes a fraction of the biome's detail.
 	_materials[Surface.ICE] = _surface_material(
-		ICE_COLOR, ICE_COLOR.lightened(0.35), ICE_COLOR.darkened(0.3), 0.08, 0.3)
+		ICE_COLOR, ICE_COLOR.lightened(0.35), ICE_COLOR.darkened(0.3), 0.08, 0.3,
+		biome.surface_detail * 0.35)
 	_moving_material = _surface_material(
 		biome.foliage_color.lightened(0.15), biome.foliage_color.lightened(0.35),
-		biome.foliage_color.darkened(0.4))
+		biome.foliage_color.darkened(0.4), 0.78, 0.0, biome.surface_detail)
 	_moving_material.set_shader_parameter(&"local_space", true)
 	if biome.accent_on:
 		# One shared material for every kerb trim in the level: a thin emissive
@@ -538,7 +551,21 @@ func scenery(seed_value: int = 1) -> void:
 	var center := (bounds.position + bounds.end) * 0.5
 	var span := bounds.size
 	_scenery_stats = Scenery.build(root, _biome, seed_value, span, center)
+	scenery_placed = true
 	_add_motes(center, span)
+
+
+## The biome's decoration, placed only if the level never asked for its own.
+##
+## The generated chapters call [method scenery]; most of the hand-written ones
+## predate it, which left ten of the fifteen biome geometry recipes with no
+## level anywhere that ran them — a style nobody could see is not a style. The
+## default seed comes from the level's own id, so a level's skyline is the same
+## on every load and no level's layout moves.
+func scenery_if_unplaced(seed_value: int) -> void:
+	if scenery_placed:
+		return
+	scenery(seed_value)
 
 
 ## What the last [method scenery] call placed: [code]{"style", "instances",
@@ -600,7 +627,8 @@ func _grow_bounds(center: Vector3, size: Vector3) -> void:
 
 
 func _surface_material(color_a: Color, color_b: Color, side: Color,
-		roughness: float = 0.78, metallic: float = 0.0) -> ShaderMaterial:
+		roughness: float = 0.78, metallic: float = 0.0,
+		detail: float = 1.0) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter(&"color_a", color_a)
@@ -608,4 +636,14 @@ func _surface_material(color_a: Color, color_b: Color, side: Color,
 	material.set_shader_parameter(&"side_color", side)
 	material.set_shader_parameter(&"roughness_value", roughness)
 	material.set_shader_parameter(&"metallic_value", metallic)
+	# How much of the tile jitter, the grain and the grout bevel this surface
+	# carries. The four numbers are the shader's own defaults, so a detail of 1.0
+	# is exactly what the shader ships with and a biome only scales it. Before
+	# this every surface in every biome drew the same speckle, so a glacier got
+	# the same grit as a quarry floor and the one shader knob that separates them
+	# was never turned.
+	material.set_shader_parameter(&"jitter_amount", JITTER_BASE * detail)
+	material.set_shader_parameter(&"grain_amount", GRAIN_BASE * detail)
+	material.set_shader_parameter(&"bevel_width", BEVEL_BASE * detail)
+	material.set_shader_parameter(&"bevel_light", BEVEL_LIGHT_BASE * detail)
 	return material

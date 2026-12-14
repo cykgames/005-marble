@@ -1,5 +1,5 @@
 extends LevelDef
-## Generated (Verdant Deep 4/36, tier 1): bounce_up, crumble_cross, patrol_run, drop_run.
+## Generated (Verdant Deep 4/48, tier 1): bounce_up, crumble_cross, patrol_run, arena.
 
 
 func _init() -> void:
@@ -7,8 +7,8 @@ func _init() -> void:
 	title = "Fern Bounce"
 	hint = "The pad throws you up. Dodge the patrol. The undergrowth fights back."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 18.2
-	silver_time = 29.1
+	gold_time = 24
+	silver_time = 38.4
 
 
 func build(b: LevelBuilder) -> void:
@@ -25,11 +25,11 @@ func build(b: LevelBuilder) -> void:
 	t.patrol(3.0, 3.2)
 	t.run(4, 1)
 	t.tip("Dodge the patrol")
+	t.secret_side(-1)
+	t.run(3, 1)
+	t.arena(14.0, 6, 1)
 	t.run(4, 1)
-	t.drop(1.5)
-	t.run(4, 1)
-	t.drop(1.5)
-	t.run(4, 1)
-	t.tip("Roll off the edges")
+	t.tip("Clear the ring")
+	t.power(PowerUps.Kind.SHIELD)
 	t.finish()
 	b.scenery(1010)

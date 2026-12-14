@@ -24,9 +24,15 @@ func _init(size := Vector3(8.0, 4.0, 8.0)) -> void:
 	# Only the surface is drawn, a touch below the rim and a touch inside the
 	# walls, so it never shares a plane with the floor around the pool.
 	var sheet := PlaneMesh.new()
-	sheet.size = Vector2(size.x - SURFACE_INSET, size.z - SURFACE_INSET)
+	var sheet_size := Vector2(size.x - SURFACE_INSET, size.z - SURFACE_INSET)
+	sheet.size = sheet_size
 	var material := ShaderMaterial.new()
 	material.shader = SURFACE_SHADER
+	# The shader works in 0..1 across the pool but its foam band is a width in
+	# metres, so the pool has to say how big it is. Without this a 4 m pond and a
+	# 20 m lake got the same percentage of foam and only one of them looked
+	# like a shoreline.
+	material.set_shader_parameter(&"sheet_size", sheet_size)
 	var surface := Mats.mesh(sheet, material, Vector3.UP * (size.y / 2.0 - SURFACE_DROP))
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(surface)

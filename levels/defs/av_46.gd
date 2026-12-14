@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 46/48, tier 2): bridge_race, ferry, laser_mover, sentry_run, bounce_up.
+## Generated (Aurora Veil 46/48, tier 2): bridge_race, ferry, fan_lift, bounce_up, dark_crumbles.
 
 
 func _init() -> void:
 	id = &"av_46"
 	title = "Nimbus Bridge"
-	hint = "Beat the bridge timer. The lasers wait for no platform. Dark, bright, and slightly sideways."
+	hint = "Beat the bridge timer. Ride the updraft. Dark, bright, and slightly sideways."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 42.7
-	silver_time = 68.3
+	gold_time = 34.8
+	silver_time = 55.7
 	dark = true
 
 
@@ -23,18 +23,17 @@ func build(b: LevelBuilder) -> void:
 	t.run(5, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.mover(8, 7.0)
-	t.lasers(2, 4.5)
+	t.fan(4)
 	t.run(4, 1)
-	t.tip("The lasers wait for no platform")
-	t.run(4, 1)
-	t.sentry(0.0, 3.0, 12)
-	t.run(4, 1)
-	t.tip("The sentry shoots on a timer")
+	t.tip("Ride the updraft")
 	t.run(3, 1)
 	t.bounce(3)
 	t.run(4, 1)
 	t.tip("The pad throws you up")
+	t.run(3, 1)
+	t.tip("Tiles you can only see in the dark")
+	t.crumbles(6, false)
+	t.run(4, 1)
 	t.trap(PowerUps.Kind.HEAVY)
 	t.power(PowerUps.Kind.FLARE)
 	t.finish()

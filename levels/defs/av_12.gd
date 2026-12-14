@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 12/36, tier 2): patrol_run, crumble_cross, fan_lift, zigzag, ferry.
+## Generated (Aurora Veil 12/48, tier 2): patrol_run, crumble_cross, dark_crumbles, ferry, fan_lift.
 
 
 func _init() -> void:
 	id = &"av_12"
-	title = "Veil Watch"
-	hint = "Dodge the patrol. Ride the updraft. Northern lights, unreliable footing."
+	title = "Veil Crumble"
+	hint = "Dodge the patrol. The dark hides the tiles. Northern lights, unreliable footing."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 30.2
-	silver_time = 48.3
+	gold_time = 32
+	silver_time = 51.2
 	dark = true
 
 
@@ -23,22 +23,18 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.fan(4)
+	t.tip("Tiles you can only see in the dark")
+	t.crumbles(6, false)
 	t.run(4, 1)
-	t.tip("Ride the updraft")
-	t.run(4, 1)
-	t.gap(3)
-	t.run(3, 1)
-	t.turn(Trail.RIGHT)
-	t.run(4, 1)
-	t.gap(3)
-	t.run(4, 1)
-	t.tip("Zigzag onward")
 	t.secret_below(-1)
 	t.run(3, 1)
 	t.mover(10, 6)
 	t.run(5, 1)
 	t.tip("The platform will not wait")
+	t.run(3, 1)
+	t.fan(4)
+	t.run(4, 1)
+	t.tip("Ride the updraft")
 	t.trap(PowerUps.Kind.SLOW)
 	t.finish()
 	b.scenery(4018)

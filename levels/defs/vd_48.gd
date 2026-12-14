@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Verdant Deep 48/48, tier 2): bounce_up, mud_pit, bounce_gap, key_gate, sentry_run.
+## Generated (Verdant Deep 48/48, tier 2): bounce_up, mud_pit, belt_crumble, jet_run, key_gate.
 
 
 func _init() -> void:
 	id = &"vd_48"
-	title = "Canopy Tar"
-	hint = "The pad throws you up. Bounce up, jump the gap. Root and vine, do not stumble."
+	title = "Mossy Bounce"
+	hint = "The pad throws you up. The belt feeds the crumble. Root and vine, do not stumble."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 20.1
-	silver_time = 32.2
+	gold_time = 26.2
+	silver_time = 41.9
 
 
 func build(b: LevelBuilder) -> void:
@@ -18,22 +18,23 @@ func build(b: LevelBuilder) -> void:
 	t.bounce(3)
 	t.run(4, 1)
 	t.run(3, 1)
-	t.mud(10)
+	t.mud(8)
 	t.run(4, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.bounce(3)
-	t.gap(3.5)
-	t.run(5, 1)
+	t.belt(10, false, 6)
+	t.crumbles(4)
+	t.run(4, 1)
+	t.tip("The belt feeds the crumble")
+	t.run(3, 1)
+	t.jet(10, 10)
+	t.run(4, 1)
+	t.tip("The current pushes you along")
 	t.run(4, 1)
 	t.key()
 	t.gate()
 	t.run(4, 1)
 	t.tip("The key opens the gate")
-	t.run(4, 1)
-	t.sentry(0.0, 3.0, 12)
-	t.run(4, 1)
-	t.tip("The sentry shoots on a timer")
-	t.trap(PowerUps.Kind.DIZZY)
+	t.trap(PowerUps.Kind.SLOW)
 	t.finish()
 	b.scenery(1054)

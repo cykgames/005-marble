@@ -1,33 +1,32 @@
 extends LevelDef
-## Generated (Verdant Deep 7/36, tier 1): run, gap_hop, bounce_gap, belt_crumble.
+## Generated (Verdant Deep 7/48, tier 1): run, gap_hop, jet_run, key_gate.
 
 
 func _init() -> void:
 	id = &"vd_07"
 	title = "Mossy Leap"
-	hint = "A clean roll. Bounce up, jump the gap. The undergrowth fights back."
+	hint = "A clean roll. The current pushes you along. The undergrowth fights back."
 	biome = preload("res://resources/biomes/jungle.tres")
-	gold_time = 20.8
-	silver_time = 33.3
+	gold_time = 17.4
+	silver_time = 27.8
 
 
 func build(b: LevelBuilder) -> void:
 	var t := Trail.new(b)
 	t.start()
-	t.run(8, 1)
+	t.run(8, 3)
 	t.run(4, 1)
 	t.gap(3)
 	t.run(5, 1)
 	t.checkpoint()
 	t.run(3, 1)
-	t.bounce(2.5)
-	t.gap(3)
-	t.run(5, 1)
-	t.tip("Bounce up, jump the gap")
-	t.run(3, 1)
-	t.belt(10, false, 5)
-	t.crumbles(4)
+	t.jet(12, 8.5)
 	t.run(4, 1)
-	t.tip("The belt feeds the crumble")
+	t.tip("The current pushes you along")
+	t.run(4, 1)
+	t.key()
+	t.gate()
+	t.run(4, 1)
+	t.tip("The key opens the gate")
 	t.finish()
 	b.scenery(1013)

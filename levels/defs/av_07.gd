@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 7/36, tier 2): crumble_cross, veil_glide, zigzag, gap_hop, laser_mover.
+## Generated (Aurora Veil 7/48, tier 2): crumble_cross, veil_glide, turntable, zigzag, gap_hop.
 
 
 func _init() -> void:
 	id = &"av_07"
 	title = "Aurora Crumble"
-	hint = "The tiles will not hold. Zigzag onward. Dark, bright, and slightly sideways."
+	hint = "The tiles will not hold. The floor turns under you. Dark, bright, and slightly sideways."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 37.4
-	silver_time = 59.8
+	gold_time = 26.6
+	silver_time = 42.6
 	dark = true
 
 
@@ -23,6 +23,10 @@ func build(b: LevelBuilder) -> void:
 	t.glide(6.0, 2.5)
 	t.run(8, 2)
 	t.checkpoint()
+	t.run(3, 1)
+	t.turntable(2.8, 1.1)
+	t.run(4, 1)
+	t.tip("The floor turns under you")
 	t.run(4, 1)
 	t.gap(3)
 	t.run(3, 1)
@@ -35,12 +39,7 @@ func build(b: LevelBuilder) -> void:
 	t.gap(3.5)
 	t.run(5, 1)
 	t.tip("Mind the gaps")
-	t.run(3, 1)
-	t.mover(8, 7.0)
-	t.lasers(2, 4.5)
-	t.run(4, 1)
-	t.tip("The lasers wait for no platform")
-	t.trap(PowerUps.Kind.SLOW)
+	t.trap(PowerUps.Kind.DIZZY)
 	t.power(PowerUps.Kind.FLARE)
 	t.finish()
 	b.scenery(4013)

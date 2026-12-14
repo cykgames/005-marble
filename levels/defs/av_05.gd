@@ -1,14 +1,14 @@
 extends LevelDef
-## Generated (Aurora Veil 5/36, tier 2): veil_glide, laser_mover, patrol_run, turn_loop, sentry_run.
+## Generated (Aurora Veil 5/48, tier 2): veil_glide, laser_mover, run, turn_loop, sentry_run.
 
 
 func _init() -> void:
 	id = &"av_05"
-	title = "Star Watch"
-	hint = "Glide the long way down. Dodge the patrol. The veil hides the way down."
+	title = "Star Glide"
+	hint = "Glide the long way down. A clean roll. The veil hides the way down."
 	biome = preload("res://resources/biomes/aurora.tres")
-	gold_time = 30.9
-	silver_time = 49.4
+	gold_time = 31.3
+	silver_time = 50.1
 	dark = true
 	wind = Vector3(-2, 0.0, 0.0)
 
@@ -25,10 +25,8 @@ func build(b: LevelBuilder) -> void:
 	t.lasers(2, 4.5)
 	t.run(4, 1)
 	t.checkpoint()
-	t.run(4, 1)
-	t.patrol(3.0, 2.8)
-	t.run(4, 1)
-	t.tip("Dodge the patrol")
+	t.run(10, 3)
+	t.tip("A clean roll")
 	t.run(4, 1)
 	t.turn(Trail.LEFT)
 	t.run(4, 1)
@@ -38,6 +36,7 @@ func build(b: LevelBuilder) -> void:
 	t.run(4, 1)
 	t.sentry(0.0, 3.0, 12)
 	t.run(4, 1)
+	t.tip("The sentry shoots on a timer")
 	t.trap(PowerUps.Kind.DIZZY)
 	t.finish()
 	b.scenery(4011)
