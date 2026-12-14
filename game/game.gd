@@ -44,6 +44,8 @@ const STOMP_BOUNCE := 8.0
 @onready var _hud: Hud = $HUDLayer/Hud
 @onready var _results: ResultsCard = $ResultsLayer/ResultsCard
 @onready var _cheats: Cheats = $Cheats
+## The pooled one-shot effects: rings, sprays and puffs, all built at load.
+@onready var _fx: FxPool = $Fx
 
 var _level: LevelDef
 var _builder: LevelBuilder
@@ -52,6 +54,10 @@ var _running: bool = false
 var _finished: bool = false
 var _gems_collected: int = 0
 var _respawn_position := Vector3.ZERO
+## Straight-line distance from the start gate to the pad, for the course bar.
+## The bar measures how much of that is left, so it is a distance to the goal
+## rather than a score, and it is allowed to go backwards on a detour.
+var _course_span: float = 1.0
 ## Seconds left on each running effect, keyed by [enum PowerUps.Kind].
 var _effects: Dictionary[int, float] = {}
 var _seen_kinds: Dictionary[int, bool] = {}
@@ -113,6 +119,9 @@ func _ready() -> void:
 	_build_trail_sparkles()
 	_hud.setup(GameState.current_level + 1, _level, _builder.gems.size(),
 		GameState.best_time(_level))
+	_course_span = maxf(1.0, _builder.start_position.distance_to(
+		_builder.finish.global_position))
+	_hud.set_progress(0.0)
 	_hud.set_secret(GameState.has_secret(_level))
 	_apply_effects()
 	_results.next_pressed.connect(_on_next_pressed)
@@ -180,6 +189,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_hud.set_time(_time, _effects.has(PowerUps.Kind.STOPWATCH))
 	_hud.set_underwater(_marble.in_water)
+	if _builder != null and _builder.finish != null:
+		# Distance left to the pad, as a fraction of the straight line from the
+		# start gate. A winding level's bar therefore moves at its own pace, and
+		# a detour puts it back a little: both are honest, and neither needs the
+		# level to declare a path.
+		_hud.set_progress(1.0 - clampf(_marble.global_position.distance_to(
+			_builder.finish.global_position) / _course_span, 0.0, 1.0))
 	if _wing != null and _wing.visible:
 		# Over the marble, nose to the way it is travelling.
 		_wing.global_position = _marble.global_position + Vector3.UP * 1.05
@@ -230,6 +246,11 @@ func _on_gem_collected(gem: Gem) -> void:
 	var total := _builder.gems.size()
 	_hud.set_gems(_gems_collected, total)
 	_bursts.burst(gem.global_position + Vector3.UP * Gem.HOVER, gem.color)
+	# A ring on the ground says *here*, which a spray alone does not: the spray
+	# says something happened, the ring says where, and the two together are why
+	# a pickup taken at the far edge of the screen is still legible.
+	_fx.ring(gem.global_position, gem.color)
+	_fx.spray(gem.global_position + Vector3.UP * Gem.HOVER, gem.color)
 	# Each gem rings a little higher than the last, so a level plays a scale.
 	Audio.play(&"pickup", 0.0, 0.0, 1.0 + 0.5 * _gems_collected / maxf(1.0, total))
 	if _gems_collected >= total:
@@ -256,6 +277,8 @@ func _on_finish_reached(pad: FinishPad) -> void:
 	Audio.play(&"finish")
 	_hud.flash(Color(1, 1, 1, 0.35))
 	_bursts.burst(pad.global_position + Vector3.UP, FinishPad.OPEN_COLOR)
+	_fx.ring(pad.global_position, FinishPad.OPEN_COLOR, 1.6)
+	_fx.spray(pad.global_position + Vector3.UP, FinishPad.OPEN_COLOR)
 	# A cheated run finishes the level but leaves no trace: no time, no stars,
 	# no gems, no secret, and it does not unlock the next level.
 	var outcome := GameState.unrecorded_outcome(_level) if _cheated \
@@ -324,6 +347,9 @@ func _on_secret_collected(diamond: SecretDiamond) -> void:
 	_hud.show_banner("SECRET DIAMOND", 1.0, SecretDiamond.COLOR)
 	_hud.show_tip("Carry it to the finish to keep it.")
 	_bursts.burst(diamond.global_position + Vector3.UP * SecretDiamond.HOVER, SecretDiamond.COLOR)
+	_fx.ring(diamond.global_position, SecretDiamond.COLOR, 1.3)
+	_fx.spray(diamond.global_position + Vector3.UP * SecretDiamond.HOVER,
+			SecretDiamond.COLOR)
 	Audio.play(&"unlock", -1.0, 0.0, 1.4)
 	Audio.play(&"power_up", -4.0)
 
@@ -673,3 +699,10 @@ func _on_marble_landed(impact: float) -> void:
 		return
 	_camera.add_trauma(clampf(impact / 40.0, 0.05, 0.45))
 	Audio.play(&"land", clampf(-14.0 + impact, -14.0, -2.0), 0.05)
+	# Dust at the feet, sized by the hit. Without it a landing is only felt
+	# through the camera shake, and on a phone there is no camera shake to feel.
+	_fx.puff(_marble.global_position - Vector3.UP * Marble.RADIUS,
+			Color(0.78, 0.8, 0.86))
+	if impact > 12.0:
+		_fx.ring(_marble.global_position - Vector3.UP * Marble.RADIUS,
+				Color(0.85, 0.9, 1.0), clampf(impact / 24.0, 0.5, 1.4))

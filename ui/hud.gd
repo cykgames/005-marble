@@ -33,6 +33,12 @@ var _tip: Label
 var _banner: Label
 var _flash: ColorRect
 var _underwater: ColorRect
+var _progress: Control
+var _progress_fill: ColorRect
+var _progress_knob: ColorRect
+var _progress_track_width: float = 0.0
+var _progress_ratio: float = 0.0
+var _vignette: TextureRect
 var _is_underwater: bool = false
 var _effect_rows: Dictionary[int, Control] = {}
 var _effect_bars: Dictionary[int, ProgressBar] = {}
@@ -49,11 +55,144 @@ func _ready() -> void:
 	# Before building children: ClockLabel measures its digit cells from the
 	# theme font at _ready, so it must see the final (phone) sizes.
 	Ui.apply_phone_theme(self)
+	# First, so everything else draws on top of it.
+	_build_vignette()
 	_build_gems()
 	_build_clock()
 	_build_effects()
+	_build_progress()
 	_build_tip()
 	_build_banner()
+
+
+## The darkening at the edges of the screen.
+##
+## A 3D game shot with one sun has a very even brightness across frame, and an
+## even frame reads flat. Pulling the corners down does two things at once: it
+## pushes the world back behind the numbers, and it puts the eye where the
+## marble is without anything having to move. It is a still image generated once
+## at load — one quad for the whole run.
+func _build_vignette() -> void:
+	var shade := Gradient.new()
+	shade.set_color(0, Color(0.0, 0.0, 0.0, 0.0))
+	shade.set_color(1, Color(0.02, 0.03, 0.07, 0.46))
+	var pattern := GradientTexture2D.new()
+	pattern.gradient = shade
+	pattern.fill = GradientTexture2D.FILL_RADIAL
+	pattern.fill_from = Vector2(0.5, 0.48)
+	pattern.fill_to = Vector2(0.5, 1.02)
+	pattern.width = 256
+	pattern.height = 256
+	_vignette = TextureRect.new()
+	_vignette.name = "Vignette"
+	_vignette.texture = pattern
+	_vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_vignette.stretch_mode = TextureRect.STRETCH_SCALE
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vignette.material = _vignette_mask_material()
+	add_child(_vignette)
+	Ui.pin(_vignette, Control.PRESET_FULL_RECT)
+
+
+## A radial mask with the middle cut out.
+##
+## A plain full-screen gradient would dim the sky as much as the corners, which
+## just looks like a dirty lens. Masking it to the frame's own border keeps the
+## centre of the picture at full brightness and leaves the falloff where a
+## vignette belongs.
+func _vignette_mask_material() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+shader_type canvas_item;
+void fragment() {
+	vec2 d = abs(UV - vec2(0.5)) * vec2(1.06, 1.16);
+	float border = max(d.x, d.y);
+	float ring = smoothstep(0.30, 0.72, border);
+	COLOR = vec4(1.0, 1.0, 1.0, ring);
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	return material
+
+
+## The bar along the bottom that says how far through the course you are.
+##
+## The clock says how a run is going; nothing said where it was. On a long level
+## with no sight line to the goal that is the one thing worth spending a strip
+## of screen on. The knob is the marble's own marker and the pale block ahead of
+## it is the ground still to cover, so the bar reads as distance and not score.
+func _build_progress() -> void:
+	_progress = Control.new()
+	_progress.name = "CourseProgress"
+	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_progress_track_width = 260.0 if _portrait else 340.0
+	var height := 9.0 if _portrait else 8.0
+
+	var bed := ColorRect.new()
+	bed.color = Color(0.03, 0.05, 0.1, 0.55)
+	bed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bed.offset_left = -6.0
+	bed.offset_top = -6.0
+	bed.offset_right = _progress_track_width + 6.0
+	bed.offset_bottom = height + 6.0
+	_progress.add_child(bed)
+
+	var track := ColorRect.new()
+	track.name = "Track"
+	track.color = Color(0.6, 0.72, 0.9, 0.22)
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	track.offset_right = _progress_track_width
+	track.offset_bottom = height
+	_progress.add_child(track)
+
+	_progress_fill = ColorRect.new()
+	_progress_fill.name = "Fill"
+	_progress_fill.color = Color(0.42, 0.86, 1.0)
+	_progress_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_progress_fill.offset_bottom = height
+	_progress.add_child(_progress_fill)
+
+	_progress_knob = ColorRect.new()
+	_progress_knob.name = "Knob"
+	_progress_knob.color = Color.WHITE
+	_progress_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_progress_knob.offset_left = -5.0
+	_progress_knob.offset_top = -4.0
+	_progress_knob.offset_right = 5.0
+	_progress_knob.offset_bottom = height + 4.0
+	_progress.add_child(_progress_knob)
+
+	var goal := Ui.label("FINISH", &"ChipLabel", HORIZONTAL_ALIGNMENT_LEFT)
+	goal.position = Vector2(_progress_track_width + 12.0, -8.0)
+	goal.modulate = Color(0.75, 0.9, 1.0, 0.85)
+	_progress.add_child(goal)
+
+	add_child(_progress)
+	_progress.anchor_left = 0.5
+	_progress.anchor_right = 0.5
+	_progress.anchor_top = 1.0
+	_progress.anchor_bottom = 1.0
+	var lift := 30.0 if _portrait else 24.0
+	_progress.offset_left = -_progress_track_width * 0.5
+	_progress.offset_right = _progress_track_width * 0.5
+	_progress.offset_top = -lift - height
+	_progress.offset_bottom = -lift
+	set_progress(0.0)
+
+
+## Tells the course bar how far along the run is, 0 at the start gate and 1 at
+## the pad. Nothing clamps the marble to a line, so this is a distance measure
+## and it is allowed to go backwards when a player takes a detour.
+func set_progress(ratio: float) -> void:
+	if _progress == null or _progress_fill == null:
+		return
+	_progress_ratio = clampf(ratio, 0.0, 1.0)
+	_progress_fill.offset_right = _progress_track_width * _progress_ratio
+	_progress_knob.position.x = _progress_track_width * _progress_ratio
+	# The bar brightens as it fills, so a run nearing its end announces itself
+	# without anybody having to look at the bottom of the screen.
+	_progress_fill.color = Color(0.42, 0.86, 1.0).lerp(COMPLETE_COLOR, _progress_ratio)
 
 
 ## Fills in everything that is fixed for the level.
@@ -248,7 +387,9 @@ func _build_tip() -> void:
 	_tip = Ui.label("", &"HintLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	_tip_panel.add_child(_tip)
 	add_child(_tip_panel)
-	Ui.pin(_tip_panel, Control.PRESET_CENTER_BOTTOM, Vector2(0, 26))
+	# Above the course bar, which now owns the bottom strip of the screen.
+	Ui.pin(_tip_panel, Control.PRESET_CENTER_BOTTOM,
+		Vector2(0, 74) if _portrait else Vector2(0, 58))
 
 
 func _build_banner() -> void:

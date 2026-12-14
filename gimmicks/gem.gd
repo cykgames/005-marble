@@ -29,13 +29,10 @@ func _init(color_index: int = 0) -> void:
 	var shape := SphereShape3D.new()
 	shape.radius = 0.8
 	add_child(Mats.collider(shape, Vector3.UP * HOVER))
-	# Six sides and two rings turns a sphere into a cut stone.
-	var stone := SphereMesh.new()
-	stone.radius = 0.34
-	stone.height = 0.9
-	stone.radial_segments = 6
-	stone.rings = 2
-	_mesh = Mats.mesh(stone, Mats.glow(color, 0.45), Vector3.UP * HOVER)
+	# Six sides and two rings turns a sphere into a cut stone. One mesh and one
+	# material per colour for the whole game: a level's twenty gems batch.
+	_mesh = Mats.mesh(Mats.sphere_shared(0.34, 6, 2, 0.9),
+			Mats.glow_shared(color, 0.45), Vector3.UP * HOVER)
 	add_child(_mesh)
 	_time = randf() * TAU
 	body_entered.connect(_on_body_entered)

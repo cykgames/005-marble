@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://w1polish005mb"]
+
+[ext_resource type="Script" path="res://tools/w1_polish_test.gd" id="1"]
+
+[node name="W1PolishTest" type="Node"]
+script = ExtResource("1")

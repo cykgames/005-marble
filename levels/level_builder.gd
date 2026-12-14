@@ -41,6 +41,11 @@ var portals: Array[Portal] = []
 var keys: Array[GateKey] = []
 var gates: Array[Gate] = []
 var cannons: Array[Cannon] = []
+## Rotating platforms and directional air currents, both new in W1. The
+## difficulty probe reads these: both are aids, so they can only ever make a
+## gap easier to cross, never harder.
+var turntables: Array[Turntable] = []
+var jets: Array[CurrentJet] = []
 ## The level's one secret diamond, if it has been placed.
 var secret_diamond: SecretDiamond = null
 ## True once any water has been placed, for the HUD's level conditions.
@@ -61,6 +66,8 @@ var _moving_material: ShaderMaterial
 var _trim_material: StandardMaterial3D = null
 var _grip: PhysicsMaterial
 var _has_bounds: bool = false
+## What the last [method scenery] call built. See [method scenery_stats].
+var _scenery_stats: Dictionary = {}
 ## Every fixed box in the level is a shape on this one body. The physics engine
 ## only smooths over the seam between two boxes when they belong to the same
 ## body; as separate bodies, a marble crossing from one floor to the next at
@@ -156,9 +163,9 @@ func wall(from: Vector3, to: Vector3, height: float = 0.7, thickness: float = 0.
 	if _trim_material != null:
 		# A thin emissive strip along the top edge. Visual only: no collision
 		# shape, so the difficulty probe and the physics never see it.
-		var trim := BoxMesh.new()
-		trim.size = Vector3(thickness * 0.55, 0.05, run.length() + thickness * 0.9)
-		var strip := Mats.mesh(trim, _trim_material, Vector3(0.0, height / 2.0 + 0.02, 0.0))
+		var strip := Mats.mesh(
+				Mats.box_shared(Vector3(thickness * 0.55, 0.05, run.length() + thickness * 0.9)),
+				_trim_material, Vector3(0.0, height / 2.0 + 0.02, 0.0))
 		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		body.add_child(strip)
 	return body
@@ -203,11 +210,8 @@ func crumble(x: float, z: float, y: float = 0.0, yaw_degrees: float = 0.0,
 func start(at: Vector3, yaw_degrees: float = 0.0) -> void:
 	start_position = at + Vector3.UP * (Marble.RADIUS + 0.3)
 	start_yaw = deg_to_rad(yaw_degrees)
-	var disc := CylinderMesh.new()
-	disc.top_radius = 1.3
-	disc.bottom_radius = 1.3
-	disc.height = 0.06
-	_place(Mats.mesh(disc, Mats.glow(Color(0.35, 0.7, 1.0), 0.8)), at + Vector3.UP * 0.03)
+	_place(Mats.mesh(Mats.cylinder_shared(1.3, 1.3, 0.06, 24),
+			Mats.glow(Color(0.35, 0.7, 1.0), 0.8)), at + Vector3.UP * 0.03)
 
 
 func finish_at(at: Vector3) -> FinishPad:
@@ -444,6 +448,40 @@ func cannon(at: Vector3, target: Vector3, flight: float = 1.6) -> Cannon:
 	return gun
 
 
+## A disc that turns under the marble, centred on [param at] with its deck level
+## with the floor. [param spin_rate] is radians per second; give it a [param
+## travel] and the disc crosses the gap while it turns.
+##
+## Both halves of it are aids. The spin can carry a marble that would otherwise
+## stall short of a ledge, and a travelling disc closes a gap by its own width,
+## so the difficulty probe counts a turntable the way it counts a [Mover].
+func turntable(at: Vector3, radius: float = 3.0, spin_rate: float = 0.9,
+		travel := Vector3.ZERO, period: float = 8.0) -> Turntable:
+	var disc := Turntable.new(radius, spin_rate)
+	disc.travel = travel
+	disc.period = period
+	_place(disc, at - Vector3.UP * 0.25)
+	turntables.append(disc)
+	_grow_bounds(at, Vector3(radius * 2.0, 0.5, radius * 2.0))
+	return disc
+
+
+## A stream of moving air standing at [param at] and blowing along
+## [param direction] for [param length] units. It carries a marble rolling
+## through it up to [param speed], and no further, so it hands back the speed a
+## gap took without ever throwing the marble somewhere the course did not allow.
+func jet(at: Vector3, direction: Vector3, width: float = 3.0,
+		length: float = 8.0, speed: float = 9.0) -> CurrentJet:
+	var stream := CurrentJet.new(width, length, speed)
+	var flat := Vector3(direction.x, 0.0, direction.z)
+	if flat.length_squared() < 0.0001:
+		flat = Vector3(0.0, 0.0, -1.0)
+	stream.basis = Basis.looking_at(flat.normalized(), Vector3.UP)
+	_place(stream, at)
+	jets.append(stream)
+	return stream
+
+
 ## A box of water, by centre and size. Its top face is the surface.
 func water(center: Vector3, size: Vector3) -> WaterZone:
 	var pool := WaterZone.new(size)
@@ -458,9 +496,7 @@ func hazard(center: Vector3, size: Vector3) -> TriggerZone:
 	shape.size = size
 	var zone := TriggerZone.new(shape)
 	zone.one_shot = false
-	var block := BoxMesh.new()
-	block.size = size
-	zone.add_child(Mats.mesh(block, Mats.glow(HAZARD_COLOR, 2.0)))
+	zone.add_child(Mats.mesh(Mats.box_shared(size), Mats.glow(HAZARD_COLOR, 2.0)))
 	_place(zone, center)
 	hazards.append(zone)
 	return zone
@@ -491,76 +527,31 @@ func tip_touch(at: Vector3, touch_text: String, desktop_text: String,
 # --- Scenery -----------------------------------------------------------------
 
 
-## Deterministic, mesh-only decoration around the level: rocks, flora and a
-## slow drift of ambient motes, all tinted by the biome. Nothing here has
-## collision, so the difficulty probe never sees it and the fall limit is
-## unchanged; the whole pass is a few dozen low-poly meshes and one small
-## particle system, cheap enough for mobile. Call once at the end of build().
+## Deterministic, mesh-only decoration around the course, plus the drift of
+## ambient motes. Call once at the end of build().
+##
+## The props themselves are [class Scenery]'s business: one geometry recipe per
+## biome, batched into MultiMesh instances, and none of it carrying collision,
+## so the difficulty probe never sees it and the fall limit is unchanged. The
+## motes stay here because they are tuned to the course bounds.
 func scenery(seed_value: int = 1) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
 	var center := (bounds.position + bounds.end) * 0.5
 	var span := bounds.size
-	var ring := maxf(span.x, span.z) * 0.62
-	var rock_mat := Mats.solid(_biome.rock_color.darkened(0.15), 0.9)
-	var flora_mat := Mats.solid(_biome.foliage_color, 0.7)
-	var trunk_mat := Mats.solid(_biome.bark_color, 0.85)
-	# Rocks: squashed boxes scattered on a ring below and around the level.
-	for index in 14:
-		var angle := rng.randf() * TAU
-		var radius := ring * (1.0 + rng.randf() * 0.55)
-		var pos := center + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
-		pos.y = bounds.position.y - 2.0 - rng.randf() * 7.0
-		var size := Vector3.ONE * (0.8 + rng.randf() * 2.2)
-		size.y *= 0.6
-		var box := BoxMesh.new()
-		box.size = size
-		var rock := Mats.mesh(box, rock_mat, pos)
-		rock.rotation = Vector3(rng.randf() * 0.4, rng.randf() * TAU, rng.randf() * 0.4)
-		root.add_child(rock)
-	# Flora: a trunk with a canopy, or a crystal shard, on the same ring.
-	for index in 10:
-		var angle := rng.randf() * TAU
-		var radius := ring * (1.05 + rng.randf() * 0.5)
-		var pos := center + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
-		pos.y = bounds.position.y - 1.0 - rng.randf() * 5.0
-		if index % 3 == 2:
-			# Crystal shard: a tall cone catching the light (a cylinder with
-			# a zero top radius; Godot 4 has no ConeMesh class). With an accent
-			# the shards carry the biome's glow colour instead of the foliage.
-			var cone := CylinderMesh.new()
-			cone.top_radius = 0.0
-			cone.bottom_radius = 0.35 + rng.randf() * 0.4
-			cone.height = 1.6 + rng.randf() * 2.4
-			var shard_color := _biome.accent_color if _biome.accent_on \
-				else _biome.foliage_color.lightened(0.25)
-			var shard := Mats.mesh(cone,
-				Mats.glow(shard_color.lightened(0.25), 0.5 + _biome.accent_energy * 0.3), pos)
-			shard.rotation = Vector3(rng.randf() * 0.3, rng.randf() * TAU, rng.randf() * 0.3)
-			root.add_child(shard)
-		else:
-			# Tree: trunk plus a round or pointy canopy.
-			var trunk := CylinderMesh.new()
-			trunk.top_radius = 0.16
-			trunk.bottom_radius = 0.24
-			trunk.height = 1.4 + rng.randf() * 1.2
-			root.add_child(Mats.mesh(trunk, trunk_mat, pos + Vector3.UP * trunk.height * 0.5))
-			var canopy: Mesh
-			if index % 3 == 0:
-				var ball := SphereMesh.new()
-				ball.radius = 0.8 + rng.randf() * 0.6
-				ball.height = ball.radius * 2.0
-				canopy = ball
-			else:
-				var spike := CylinderMesh.new()
-				spike.top_radius = 0.0
-				spike.bottom_radius = 0.8 + rng.randf() * 0.5
-				spike.height = 1.6 + rng.randf() * 1.2
-				canopy = spike
-			root.add_child(Mats.mesh(canopy, flora_mat,
-				pos + Vector3.UP * (trunk.height + 0.4)))
-	# Ambient motes: one small system drifting over the whole level. The tint
-	# and count are the biome's; the default keeps the old foliage-tinted drift.
+	_scenery_stats = Scenery.build(root, _biome, seed_value, span, center)
+	_add_motes(center, span)
+
+
+## What the last [method scenery] call placed: [code]{"style", "instances",
+## "batches", "kinds"}[/code]. Empty until scenery() has run. The tooling reads
+## this to prove two biomes really do build different geometry.
+func scenery_stats() -> Dictionary:
+	return _scenery_stats
+
+
+## One small particle system drifting over the whole level. The tint and count
+## are the biome's; a biome with no mote colour falls back to lightened foliage,
+## which is what every biome used before the palettes grew their own.
+func _add_motes(center: Vector3, span: Vector3) -> void:
 	var motes := CPUParticles3D.new()
 	motes.amount = clampi(_biome.mote_amount, 1, 64)
 	motes.lifetime = 7.0
@@ -575,12 +566,10 @@ func scenery(seed_value: int = 1) -> void:
 	motes.initial_velocity_max = 0.4
 	motes.scale_amount_min = 0.04
 	motes.scale_amount_max = 0.1
-	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE
-	motes.mesh = quad
+	motes.mesh = Mats.quad_shared(1.0, 1.0)
 	var mote_tint := _biome.mote_color if _biome.mote_color.a > 0.0 \
 		else _biome.foliage_color.lightened(0.45)
-	motes.material_override = Mats.ghost(mote_tint, 0.3)
+	motes.material_override = Mats.ghost_shared(mote_tint, 0.3)
 	root.add_child(motes)
 
 
@@ -593,13 +582,13 @@ func _place(node: Node3D, at: Vector3) -> void:
 
 
 ## Adds a box shape, with its mesh, to [param body]. Returns the shape node.
+## The mesh comes from the shared cache: a course of a hundred slabs reuses one
+## cube instead of building a hundred copies of it.
 func _fill_box(body: Node3D, size: Vector3, material: Material) -> CollisionShape3D:
 	var shape := BoxShape3D.new()
 	shape.size = size
 	var node := Mats.collider(shape)
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	node.add_child(Mats.mesh(mesh, material))
+	node.add_child(Mats.mesh(Mats.box_shared(size), material))
 	body.add_child(node)
 	return node
 

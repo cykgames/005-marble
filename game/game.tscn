@@ -1,10 +1,11 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://game/game.gd" id="1_game"]
 [ext_resource type="Environment" path="res://resources/environments/day_sky.tres" id="2_environment"]
 [ext_resource type="Script" path="res://game/game_camera.gd" id="3_camera"]
 [ext_resource type="PackedScene" path="res://player/marble.tscn" id="4_marble"]
 [ext_resource type="Script" path="res://effects/burst_emitter.gd" id="5_bursts"]
+[ext_resource type="Script" path="res://effects/fx_pool.gd" id="11_fx"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="6_hud"]
 [ext_resource type="Script" path="res://ui/touch_controls.gd" id="7_touch"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="8_pause"]
@@ -37,6 +38,9 @@ script = ExtResource("3_camera")
 script = ExtResource("5_bursts")
 burst_count = 6
 particle_amount = 18
+
+[node name="Fx" type="Node3D" parent="."]
+script = ExtResource("11_fx")
 
 [node name="Cheats" type="Node" parent="."]
 script = ExtResource("10_cheats")

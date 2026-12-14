@@ -13,17 +13,11 @@ func _init(kick: float = 11.0) -> void:
 	shape.radius = 0.6
 	shape.height = 1.2
 	add_child(Mats.collider(shape, Vector3.UP * 0.6))
-	var post := CylinderMesh.new()
-	post.top_radius = 0.6
-	post.bottom_radius = 0.6
-	post.height = 1.0
-	_mesh = Mats.mesh(post, Mats.glow(Color(1.0, 0.35, 0.45), 0.9), Vector3.UP * 0.5)
+	_mesh = Mats.mesh(Mats.cylinder_shared(0.6, 0.6, 1.0, 14),
+			Mats.glow_shared(Color(1.0, 0.35, 0.45), 0.9), Vector3.UP * 0.5)
 	add_child(_mesh)
-	var cap := CylinderMesh.new()
-	cap.top_radius = 0.72
-	cap.bottom_radius = 0.72
-	cap.height = 0.2
-	add_child(Mats.mesh(cap, Mats.solid(Color(0.95, 0.95, 1.0), 0.3), Vector3.UP * 1.1))
+	add_child(Mats.mesh(Mats.cylinder_shared(0.72, 0.72, 0.2, 14),
+			Mats.solid_shared(Color(0.95, 0.95, 1.0), 0.3), Vector3.UP * 1.1))
 
 
 func on_marble_hit(marble: Marble) -> void:

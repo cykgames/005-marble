@@ -16,16 +16,12 @@ func _init(launch_speed: float = 14.0) -> void:
 	shape.height = 0.9
 	add_child(Mats.collider(shape, Vector3.UP * 0.45))
 
-	var base := CylinderMesh.new()
-	base.top_radius = 1.25
-	base.bottom_radius = 1.25
-	base.height = 0.1
-	add_child(Mats.mesh(base, Mats.solid(Color(0.1, 0.1, 0.16), 0.4), Vector3.UP * 0.05))
-	var cap := CylinderMesh.new()
-	cap.top_radius = 0.95
-	cap.bottom_radius = 1.1
-	cap.height = 0.22
-	_cap = Mats.mesh(cap, Mats.glow(Color(1.0, 0.45, 0.75), 1.2), Vector3.UP * 0.2)
+	add_child(Mats.mesh(Mats.cylinder_shared(1.25, 1.25, 0.1, 18),
+			Mats.solid_shared(Color(0.1, 0.1, 0.16), 0.4), Vector3.UP * 0.05))
+	# The squash tween moves the cap node, not its material, so the cap's glow
+	# can be shared with every other bounce pad in the game.
+	_cap = Mats.mesh(Mats.cylinder_shared(0.95, 1.1, 0.22, 18),
+			Mats.glow_shared(Color(1.0, 0.45, 0.75), 1.2), Vector3.UP * 0.2)
 	add_child(_cap)
 	body_entered.connect(_on_body_entered)
 

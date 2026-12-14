@@ -27,9 +27,8 @@ func _init(size := Vector2(3.0, 8.0), belt_speed: float = 5.0) -> void:
 	shape.size = Vector3(size.x, 1.0, size.y)
 	add_child(Mats.collider(shape, Vector3.UP * 0.5))
 
-	var plate := BoxMesh.new()
-	plate.size = Vector3(size.x, 0.05, size.y)
-	add_child(Mats.mesh(plate, Mats.solid(Color(0.1, 0.11, 0.14), 0.5, 0.3), Vector3.UP * 0.03))
+	add_child(Mats.mesh(Mats.box_shared(Vector3(size.x, 0.05, size.y)),
+			Mats.solid_shared(Color(0.1, 0.11, 0.14), 0.5, 0.3), Vector3.UP * 0.03))
 	var arrow := PrismMesh.new()
 	arrow.size = Vector3(size.x * 0.55, 0.5, 0.04)
 	var lit := Mats.glow(Color(1.0, 0.72, 0.2), 1.0)
