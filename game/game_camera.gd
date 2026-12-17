@@ -54,6 +54,18 @@ const WALL_GAP := 0.3
 var yaw: float = 0.0
 var target: Marble = null
 
+## Touch orbit (2026-12-17): a finger outside the joystick quadrant orbits the
+## view. Horizontal drag yaws; the view defines the marble's forward
+## (steer_yaw), so this is also how touch players steer the camera. Vertical
+## drag tilts within the exported pitch range. TouchControls routes touches
+## here; joystick-quadrant presses never reach the orbit (first finger wins).
+const ORBIT_YAW_SENS := 0.28   # deg of yaw per px of horizontal drag
+const ORBIT_PITCH_SENS := 0.20 # deg of pitch per px of vertical drag
+const ORBIT_PITCH_MIN_DEG := -80.0
+const ORBIT_PITCH_MAX_DEG := 10.0
+var orbit_pitch_offset := 0.0  # deg, added to the exported pitch
+var _orbit_touch := -1
+
 var _focus := Vector3.ZERO
 var _distance_now: float = 6.5
 var _manual_cooldown: float = 0.0
@@ -87,6 +99,39 @@ func add_trauma(amount: float) -> void:
 func snap() -> void:
 	if target != null:
 		_focus = target.global_position
+
+
+## True if a press at screen point p may start an orbit: anywhere except the
+## bottom-left joystick quadrant (the stick owns 1/4 of the screen), and no
+## finger already owns the orbit (first finger wins).
+func orbit_can_start(p: Vector2, viewport_w: float, viewport_h: float) -> bool:
+	var in_joy_quadrant := p.x < viewport_w * 0.5 and p.y > viewport_h * 0.5
+	return _orbit_touch == -1 and not in_joy_quadrant
+
+
+func orbit_press(index: int) -> void:
+	_orbit_touch = index
+
+
+func orbit_release() -> void:
+	_orbit_touch = -1
+
+
+## Force-release any orbit finger (called on pause, like the stick drop).
+func force_release() -> void:
+	_orbit_touch = -1
+
+
+## One drag step. dy > 0 (finger down) tilts the view toward the ground; the
+## final pitch stays inside the exported range so the camera never dips under
+## the floor or flips over the top. A manual orbit also holds off auto-follow
+## briefly so the two never fight.
+func orbit_drag(dx: float, dy: float) -> void:
+	yaw += dx * deg_to_rad(ORBIT_YAW_SENS)
+	var pitch_deg := rad_to_deg(pitch)
+	orbit_pitch_offset = clampf(orbit_pitch_offset - dy * ORBIT_PITCH_SENS,
+		ORBIT_PITCH_MIN_DEG - pitch_deg, ORBIT_PITCH_MAX_DEG - pitch_deg)
+	_manual_cooldown = manual_hold
 
 
 func _process(delta: float) -> void:
@@ -138,7 +183,7 @@ func _auto_follow(delta: float) -> void:
 
 
 func _place(delta: float) -> void:
-	var orbit := Basis.from_euler(Vector3(pitch, yaw, 0.0))
+	var orbit := Basis.from_euler(Vector3(pitch + deg_to_rad(orbit_pitch_offset), yaw, 0.0))
 	var pivot := _focus + Vector3.UP * focus_height
 	global_transform = Transform3D(orbit, pivot + orbit.z * _clear_distance(pivot, orbit.z))
 

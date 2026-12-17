@@ -130,12 +130,62 @@ func _ready() -> void:
 	if get_tree().paused:
 		failures.append("back notification did not resume")
 
+	# Anchored joystick (2026-12-17): home sits at the JUMP centre height
+	# (270 design units above the bottom), a bottom-left quadrant press grabs
+	# it, drag steers, release drops it.
+	var joy_home_y := 2773.0 - 270.0
+	if absf(tc.home_center.y - joy_home_y) > 1.0:
+		failures.append("joystick home not at JUMP height: %s" % str(tc.home_center))
+	var s_press := InputEventScreenTouch.new()
+	s_press.index = 0
+	s_press.pressed = true
+	s_press.position = Vector2(190.0, joy_home_y)
+	tc._unhandled_input(s_press)
+	if tc._stick_touch != 0:
+		failures.append("quadrant press did not grab the stick")
+	var s_drag := InputEventScreenDrag.new()
+	s_drag.index = 0
+	s_drag.position = Vector2(290.0, joy_home_y)
+	tc._unhandled_input(s_drag)
+	if not Input.is_action_pressed(&"move_right"):
+		failures.append("stick drag right did not press move_right")
+	s_press.pressed = false
+	tc._unhandled_input(s_press)
+	if Input.is_action_pressed(&"move_right"):
+		failures.append("stick release did not release move_right")
+
+	# Camera orbit (2026-12-17): a press outside the quadrant orbits the view;
+	# horizontal drag yaws the camera; release clears the orbit finger.
+	var cam := GameCamera.new()
+	add_child(cam)
+	tc._camera = cam
+	var o_press := InputEventScreenTouch.new()
+	o_press.index = 1
+	o_press.pressed = true
+	o_press.position = Vector2(900.0, 800.0)
+	tc._unhandled_input(o_press)
+	if tc._orbit_touch != 1:
+		failures.append("outside-quadrant press did not start orbit")
+	var yaw0 := cam.yaw
+	var o_drag := InputEventScreenDrag.new()
+	o_drag.index = 1
+	o_drag.position = Vector2(950.0, 800.0)
+	tc._unhandled_input(o_drag)
+	if cam.yaw == yaw0:
+		failures.append("orbit drag did not yaw the camera")
+	o_press.pressed = false
+	tc._unhandled_input(o_press)
+	if tc._orbit_touch != -1:
+		failures.append("orbit release did not clear orbit touch")
+	tc._camera = null
+	cam.free()
+
 	for c in get_children():
 		c.free()
 	if not get_tree().quit_on_go_back:
 		failures.append("quit_on_go_back not restored after pause menu left")
 	if failures.is_empty():
-		print("PROBE PASS: JUMP >= 120px both axes at 1080 wide; desktop tips unchanged; pause chip wired")
+		print("PROBE PASS: JUMP >= 120px both axes at 1080 wide; desktop tips unchanged; pause chip wired; anchored stick + orbit routed")
 		get_tree().quit(0)
 	else:
 		for f in failures:
