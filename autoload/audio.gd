@@ -1,10 +1,9 @@
 extends Node
 ## Fire-and-forget sound effects.
 ##
-## Every clip is generated offline into [code]assets/audio[/code], so the game
-## ships with no third-party audio and no licensing to track. Callers just say
-## what happened - [code]Audio.play(&"pickup")[/code] - and never touch a player
-## node themselves.
+## Every clip is a CC0 asset (Kenney, see CREDITS.md) in [code]assets/audio[/code].
+## Callers just say what happened - [code]Audio.play(&"pickup")[/code] - and never
+## touch a player node themselves.
 
 const SOUND_DIR := "res://assets/audio/"
 ## Emitted after a clip starts, so the music system can duck under busy
@@ -41,7 +40,7 @@ func _ready() -> void:
 	# paused scene.
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	for sound_name in SOUND_NAMES:
-		var stream := load(SOUND_DIR + String(sound_name) + ".wav") as AudioStream
+		var stream := load(SOUND_DIR + String(sound_name) + ".ogg") as AudioStream
 		if stream == null:
 			push_warning("Audio: missing clip '%s'." % sound_name)
 			continue

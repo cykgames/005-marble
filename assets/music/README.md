@@ -1,8 +1,9 @@
 # Music assets
 
-There are none, on purpose. All background music is synthesised at runtime by
-`autoload/music.gd` (Godot `AudioStreamGenerator`, 22050 Hz chiptune voices),
-so the game ships with no music files and no licensing to track.
+Six looping background tracks (CC0 / OGA-BY 3.0 + CC0), one per mood the
+level generator can ask for. `autoload/music.gd` streams them with an A/B
+crossfade; looping is baked into each `.ogg.import` file.
 
-This directory exists as the conventional home for music assets should a
-recorded track ever replace a procedural one.
+Per-track source URL, license and download date are recorded in
+`CREDITS.md` (Audio section). The previous procedural chiptune synthesiser
+was retired on 2026-12-19.
