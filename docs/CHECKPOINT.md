@@ -381,3 +381,41 @@ Procedural chiptune synth replaced with real CC0/OGA assets (commit `87460cd`, n
 - **SFX**: 15 CC0 one-shots replacing synth waveforms.
 - **Credits**: CREDITS.md per-track URL + license + download date.
 - **APK**: 28.14 -> 29.70 MB (+1.56 MB, within +3 MB budget).
+
+## Feel pass v2: "too hard, always falls off" (2026-12-23)
+
+Second easing round after the 2026-12-12 one (commit 356bc19). The 12-12 pass
+lowered top speed / coyote / buffer and sped the camera up; this one changes
+*why* the marble ends up off the platform.
+
+- `player/marble.gd`: COAST_BRAKE 2.2 -> 4.5 (let go of the stick, stop in
+  ~0.3 s), SIDE_BRAKE 3.0 -> 5.5 (turns stop sliding), REVERSE_PUSH 1.8 ->
+  2.6, LEVEL_NORMAL_Y 0.96 -> 0.92 (mild ramps get the assist), coyote
+  0.20 -> 0.30, jump_buffer 0.22 -> 0.30, grip-assist speed headroom 1.05 ->
+  1.25 (`STEADY_SPEED_HEADROOM`). max_speed stays 12.0 so jump reach (9.0) and
+  the difficulty probe baseline are unchanged. New: `is_steering()`,
+  `on_stable_ground()` (+ `_stable_ground` tracked in `_read_surface`: not
+  ice / Mover / CrumbleTile / Bridge).
+- `game/game_camera.gd`: auto-follow holds still while the player holds a
+  direction (`target.is_steering()`). steer_yaw IS the view, so a swinging
+  camera rotated "where the thumb points" under the thumb and bent a straight
+  roll into an arc.
+- `game/game.gd`: `_remember_safe_ground()` -- standing on solid, stationary
+  ground for `SAFE_DWELL` 0.25 s replaces `_respawn_position` with that spot
+  (+0.6 y). A fall now re-drops the marble on the ledge it left instead of at
+  the last ring (or the start); hazard / enemy respawns use the same point.
+- `tools/test_difficulty_tuning.py`: +6 pins (4 consts, camera hold anchor,
+  safe-ground anchor) -> 30 checks, RESULT=PASS 0/30.
+- `tools/headless_test.gd`: route now names the inside-corner gem (4,-22) --
+  the tighter turn of the new brakes cut that corner and skipped it; and a
+  restart no longer latches onto the outgoing scene during SceneManager's
+  0.16 s fade.
+
+Verification (Godot 4.7.2 headless, 2026-12-23):
+- `test_difficulty_tuning.py`: RESULT=PASS fails=0/30.
+- `headless_test.tscn`: RESULT=PASS, attempt 1 FINISH 8.68 s gems 10/10,
+  0 script errors.
+- Throwaway probe (deleted): memory set at (0,1.1,-8.37) after rolling 8.4 m,
+  simulated fall -> respawned at (0,1.1,-8.37) instead of start (0,0.5,0).
+- Probe reach unchanged (max_speed untouched); probe not re-run for this pass.
+- v0.1.10 (110) APK exported.

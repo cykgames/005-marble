@@ -15,6 +15,9 @@ const FINISH_HOLD_SECONDS := 0.9
 const STOMP_HEIGHT := 0.25
 const STOMP_SPEED := 1.0
 const STOMP_BOUNCE := 8.0
+## How long the marble must rest on solid ground before that spot is taken as
+## the new respawn point (2026-12-23 feel pass v2).
+const SAFE_DWELL := 0.25
 
 @export_group("Power-up tuning")
 ## Jump speed multiplier while super jump runs. At 1.85 a jump is about three
@@ -54,6 +57,11 @@ var _running: bool = false
 var _finished: bool = false
 var _gems_collected: int = 0
 var _respawn_position := Vector3.ZERO
+## Seconds the marble has been standing on solid ground. Every SAFE_DWELL
+## seconds its spot replaces the respawn position, so a fall puts the marble
+## back on the ledge it fell from instead of at the last ring (2026-12-23
+## feel pass v2).
+var _safe_dwell: float = 0.0
 ## Straight-line distance from the start gate to the pad, for the course bar.
 ## The bar measures how much of that is left, so it is a distance to the goal
 ## rather than a score, and it is allowed to go backwards on a detour.
@@ -238,8 +246,22 @@ func _physics_process(delta: float) -> void:
 	if _level.wind != Vector3.ZERO and not _marble.in_water \
 			and not _effects.has(PowerUps.Kind.GRIP):
 		_marble.apply_central_force(_level.wind * _marble.mass)
+	_remember_safe_ground(delta)
 	if _marble.global_position.y < _builder.fall_limit():
 		_respawn()
+
+
+## Forgiving falls: while the marble rests on solid, stationary ground its
+## position slowly becomes the new respawn point. A slip off a gap then costs
+## the jump, not the walk back from the last ring.
+func _remember_safe_ground(delta: float) -> void:
+	if not _marble.on_stable_ground() or _marble.in_water:
+		_safe_dwell = 0.0
+		return
+	_safe_dwell += delta
+	if _safe_dwell >= SAFE_DWELL:
+		_safe_dwell = 0.0
+		_respawn_position = _marble.global_position + Vector3.UP * (Marble.RADIUS + 0.1)
 
 
 # --- Gems and the finish ----------------------------------------------------
@@ -386,6 +408,7 @@ func _on_cannon_fired() -> void:
 ## Puts the marble back at the last checkpoint. The clock keeps running: a fall
 ## costs time, not the attempt.
 func _respawn() -> void:
+	_safe_dwell = 0.0
 	_marble.teleport(_respawn_position)
 	_camera.add_trauma(0.6)
 	_hud.flash(Color(1.0, 0.3, 0.25, 0.4))

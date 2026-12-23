@@ -33,13 +33,20 @@ const PLATFORM_SETTLE := 14.0
 ## for ever and swings wide on every turn; these bleed off the motion the
 ## player is not asking for, which is what makes it feel held rather than
 ## loose. Per second: with nothing held, and across the held direction.
-const COAST_BRAKE := 2.2
-const SIDE_BRAKE := 3.0
+## 2026-12-23 feel pass v2 (user: "too hard, always falls off"): 2.2 -> 4.5.
+## Letting go of the stick now halts the marble in ~0.3 s instead of ~1 s, so
+## a thumb lift at the end of a platform does not carry it into the gap.
+const COAST_BRAKE := 4.5
+## 2026-12-23 feel pass v2: 3.0 -> 5.5. Sideways slip through a turn is the
+## other half of "it went off the edge on its own".
+const SIDE_BRAKE := 5.5
 ## Extra push while steering against the way the marble is moving.
-const REVERSE_PUSH := 1.8
+## 2026-12-23 feel pass v2: 1.8 -> 2.6, so pulling back from an edge bites.
+const REVERSE_PUSH := 2.6
 ## Ground flatter than this (normal Y) gets the assist. Slopes are left alone,
 ## so a marble still runs away downhill.
-const LEVEL_NORMAL_Y := 0.96
+## 2026-12-23 feel pass v2: 0.96 -> 0.92, mild ramps get the brake assist too.
+const LEVEL_NORMAL_Y := 0.92
 ## Share of the marble's weight that water carries. Under 1 so it still sinks.
 const WATER_BUOYANCY := 0.8
 ## How quickly water bleeds off speed, per second.
@@ -72,11 +79,17 @@ const SWIM_INTERVAL := 0.28
 ## Grace period after rolling off an edge in which a jump still counts.
 ## 2026-12-12 difficulty easing: 0.12 -> 0.20. Touch input lands late; a
 ## slightly longer coyote window stops "I jumped, why did I fall" moments.
-@export var coyote_time: float = 0.20
+## 2026-12-23 feel pass v2: 0.20 -> 0.30, a whole thumb-beat of grace.
+@export var coyote_time: float = 0.30
 ## How long an early jump press is remembered before landing.
 ## 2026-12-12 difficulty easing: 0.14 -> 0.22. Same reason as coyote: forgiving
 ## on touch, invisible to a skilled player.
-@export var jump_buffer_time: float = 0.22
+## 2026-12-23 feel pass v2: 0.22 -> 0.30.
+@export var jump_buffer_time: float = 0.30
+## 2026-12-23 feel pass v2: above this multiple of max_speed the grip assist
+## steps aside (a pad or ramp launch keeps its momentum). 1.05 -> 1.25 so a
+## marble that has just been flung can still be brought back under control.
+const STEADY_SPEED_HEADROOM := 1.25
 
 ## Hands the marble to the player. Off during the countdown and after the finish.
 var control_enabled: bool = false
@@ -118,6 +131,8 @@ var _teleport_position := Vector3.ZERO
 var _teleport_velocity := Vector3.ZERO
 var _air_jumps_left: int = 0
 var _air_jump_pressed: bool = false
+## True while the marble stands on ground that stays put (see _read_surface).
+var _stable_ground: bool = false
 var _water_zones: int = 0
 var _swim_cooldown: float = 0.0
 var _bubble: MeshInstance3D = null
@@ -199,6 +214,17 @@ func wish_direction() -> Vector3:
 	return Basis(Vector3.UP, steer_yaw) * Vector3(input.x, 0.0, input.y)
 
 
+## True while the player is actually holding a direction.
+func is_steering() -> bool:
+	return wish_direction().length_squared() > 0.02
+
+
+## True while the marble stands on ground that stays put next step: not ice,
+## not a moving platform, not a crumbling tile, not a light bridge.
+func on_stable_ground() -> bool:
+	return grounded and _stable_ground
+
+
 func _physics_process(_delta: float) -> void:
 	# Holding jump keeps the buffer topped up, so the marble hops again the
 	# moment it lands instead of needing a press timed to the frame.
@@ -275,6 +301,12 @@ func _read_surface(state: PhysicsDirectBodyState3D, contact: int) -> void:
 		var owner_id := body.shape_find_owner(state.get_contact_collider_shape(contact))
 		var shape := body.shape_owner_get_owner(owner_id) as Node
 		icy = shape != null and shape.has_meta(META_ICE) and not sure_footed
+	# Ground that will still be there next step: a plain static slab. Moving
+	# platforms, turntables, crumbling tiles and light bridges are all left
+	# out, so a fall never brings the marble back to somewhere it would fall
+	# from again.
+	_stable_ground = body != null and not icy and not (body is Mover) \
+		and not (body is CrumbleTile) and not (body is Bridge)
 	if icy == on_ice:
 		return
 	on_ice = icy
@@ -328,7 +360,7 @@ func _steady(state: PhysicsDirectBodyState3D, wish: Vector3) -> void:
 			or _ground_normal.y < LEVEL_NORMAL_Y:
 		return
 	var flat := Vector3(state.linear_velocity.x, 0.0, state.linear_velocity.z)
-	if flat.length() > max_speed * 1.05:
+	if flat.length() > max_speed * STEADY_SPEED_HEADROOM:
 		return
 	var shed: Vector3
 	if wish.length_squared() < 0.0001:

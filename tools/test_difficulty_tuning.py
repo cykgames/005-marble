@@ -34,6 +34,7 @@ REPO = Path(__file__).resolve().parent.parent
 MARBLE = REPO / "player" / "marble.gd"
 CAMERA = REPO / "game" / "game_camera.gd"
 PROBE = REPO / "tools" / "difficulty_probe.gd"
+GAME = REPO / "game" / "game.gd"
 
 # (file, var, predicate, human)
 CHECKS = [
@@ -74,6 +75,42 @@ def main() -> int:
     # anti-motion-sickness clamp on the auto-follow yaw rate; if it regressed
     # to a large value the camera would whip ~287 deg/s and induce nausea.
     cam_text = CAMERA.read_text(encoding="utf-8")
+    # Feel pass v2 (2026-12-23, user: "too hard, always falls off"): a second
+    # easing round on the grip assist, the camera and the fall penalty.
+    ok = (grab_const(MARBLE, "COAST_BRAKE") or 0.0) >= 4.0
+    print("%s COAST_BRAKE=%s  (>= 4.0, letting go of the stick stops the marble)" %
+          ("PASS" if ok else "FAIL", grab_const(MARBLE, "COAST_BRAKE")))
+    if not ok:
+        fails += 1
+    ok = (grab_const(MARBLE, "SIDE_BRAKE") or 0.0) >= 5.0
+    print("%s SIDE_BRAKE=%s  (>= 5.0, turns do not slide off the platform)" %
+          ("PASS" if ok else "FAIL", grab_const(MARBLE, "SIDE_BRAKE")))
+    if not ok:
+        fails += 1
+    ok = (grab_const(MARBLE, "REVERSE_PUSH") or 0.0) >= 2.4
+    print("%s REVERSE_PUSH=%s  (>= 2.4, pulling back from an edge bites)" %
+          ("PASS" if ok else "FAIL", grab_const(MARBLE, "REVERSE_PUSH")))
+    if not ok:
+        fails += 1
+    ok = (grab_const(MARBLE, "LEVEL_NORMAL_Y") or 1.0) <= 0.94
+    print("%s LEVEL_NORMAL_Y=%s  (<= 0.94, mild ramps get the brake assist)" %
+          ("PASS" if ok else "FAIL", grab_const(MARBLE, "LEVEL_NORMAL_Y")))
+    if not ok:
+        fails += 1
+    ok = "target.is_steering()" in cam_text
+    print("%s camera holds still while the stick is held (world-fixed steering)" %
+          ("PASS" if ok else "FAIL"))
+    if not ok:
+        fails += 1
+    game_text = GAME.read_text(encoding="utf-8")
+    marble_text = MARBLE.read_text(encoding="utf-8")
+    ok = ("_remember_safe_ground(" in game_text
+          and "on_stable_ground()" in game_text
+          and "func on_stable_ground()" in marble_text)
+    print("%s fall respawns at the last solid ground (safe-ground memory)" %
+          ("PASS" if ok else "FAIL"))
+    if not ok:
+        fails += 1
     yaw_rate = grab_const(CAMERA, "MAX_FOLLOW_YAW_RATE")
     ok = yaw_rate is not None and yaw_rate <= 2.5
     print("%s MAX_FOLLOW_YAW_RATE=%s  (<= 2.5 rad/s, anti-whip)" %
@@ -204,7 +241,7 @@ def main() -> int:
           ("PASS" if ok else "FAIL", per_prefix))
     if not ok:
         fails += 1
-    total = len(CHECKS) + 18
+    total = len(CHECKS) + 18 + 6
     print("RESULT=%s fails=%d/%d" % ("PASS" if fails == 0 else "FAIL",
                                      fails, total))
     return 0 if fails == 0 else 1

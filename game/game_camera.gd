@@ -169,6 +169,13 @@ func _clear_distance(pivot: Vector3, back: Vector3) -> float:
 func _auto_follow(delta: float) -> void:
 	if not auto_follow or _manual_cooldown > 0.0:
 		return
+	# 2026-12-23 feel pass v2: while the player is holding a direction the view
+	# holds still. steer_yaw is the view, so a swinging camera rotates "where
+	# the thumb points" under the thumb itself and bends a straight roll into
+	# an arc that ends in the gap. The swing catches up as soon as the stick
+	# is released.
+	if target.is_steering():
+		return
 	var velocity := target.linear_velocity
 	velocity.y = 0.0
 	var speed := velocity.length()
