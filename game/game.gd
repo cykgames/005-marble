@@ -8,6 +8,8 @@ extends Node3D
 ## objects it affects.
 
 const ENVIRONMENT := preload("res://resources/environments/day_sky.tres")
+## VFX v2: the shared kit, for the marble's contact shadow and inner glow.
+const GlowFx = preload("res://fx/glow_fx.gd")
 ## Pause between crossing the finish and the results card, so the moment lands.
 const FINISH_HOLD_SECONDS := 0.9
 ## A guard is popped when the marble is at least this far above it and falling
@@ -89,6 +91,11 @@ var _light_tween: Tween
 var _wind_streaks: CPUParticles3D = null
 ## Trail sparkles behind a fast marble, and the biome sheen shell on it.
 var _sparkles: CPUParticles3D = null
+## VFX v2: contact shadow under the marble and a faint additive halo on it.
+## Both live at the top level and follow the marble by hand: the marble body
+## spins as it rolls, so a child node would spin its shadow out of flat.
+var _marble_shadow: MeshInstance3D = null
+var _marble_halo: MeshInstance3D = null
 ## Gravity on the marble before the plane has its say.
 var _gravity: float = 1.0
 ## The wing flown over the marble while that power-up runs.
@@ -104,7 +111,7 @@ func _ready() -> void:
 	VisualFx.configure({
 		"bloom_strength": 0.35,
 		"bloom_threshold": 0.85,
-		"vignette": 0.22,
+		"vignette": 0.28,
 		"grain": 0.015,
 	})
 	_level = LevelCatalog.at(GameState.current_level)
@@ -139,6 +146,7 @@ func _ready() -> void:
 	if _level.wind != Vector3.ZERO:
 		_build_wind()
 	_build_marble_sheen()
+	_build_marble_ground_fx()
 	_build_trail_sparkles()
 	_hud.setup(GameState.current_level + 1, _level, _builder.gems.size(),
 		GameState.best_time(_level))
@@ -238,6 +246,15 @@ func _process(delta: float) -> void:
 		var roll_speed := Vector2(_marble.linear_velocity.x,
 			_marble.linear_velocity.z).length()
 		_sparkles.emitting = _marble.grounded and roll_speed > 7.0
+	if _marble_shadow != null:
+		# The contact shadow sits on the track under the marble and only shows
+		# while it is actually on the ground: a shadow hanging in mid-air after
+		# a jump reads as a bug, and the blob is the cue that grounds the ball.
+		_marble_shadow.global_position = _marble.global_position \
+				+ Vector3(0.0, -Marble.RADIUS - 0.02, 0.0)
+		_marble_shadow.visible = _marble.grounded
+	if _marble_halo != null:
+		_marble_halo.global_position = _marble.global_position
 	for kind in Hud.EFFECT_KINDS:
 		_hud.set_effect(kind, minf(1.0, _effects.get(kind, 0.0) / PowerUps.duration(kind)))
 
@@ -653,6 +670,18 @@ func _build_marble_sheen() -> void:
 	var shell := Mats.mesh(sphere, Mats.ghost(biome.sheen_color, biome.sheen_alpha))
 	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_marble.add_child(shell)
+
+
+## VFX v2: grounds the marble. A soft contact-shadow blob on the track under
+## it (only while it is on the ground) plus a faint additive halo that reads
+## as light caught inside the glass. Both are shared-kit quads: no new meshes,
+## no lights, no particles. The blob is small and tight — a wide soft disc
+## reads as a puddle, not a shadow.
+func _build_marble_ground_fx() -> void:
+	_marble_shadow = GlowFx.blob_shadow_3d(0.9, 0.55)
+	add_child(_marble_shadow)
+	_marble_halo = GlowFx.halo3d(Vector3.ZERO, Color(0.55, 0.8, 1.0, 0.16), 1.5)
+	add_child(_marble_halo)
 
 
 ## Small sparkles trailing a fast-rolling marble, tinted by the biome accent.

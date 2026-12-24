@@ -61,8 +61,23 @@ static func apply(environment: Environment, biome: Biome,
 	environment.fog_density = biome.fog_density
 	environment.fog_height = biome.fog_height
 	environment.fog_height_density = biome.fog_height_density
-	environment.fog_aerial_perspective = clampf(biome.fog_density * 0.35, 0.0, 0.8)
-	environment.fog_sky_affect = clampf(biome.fog_density * 0.25, 0.0, 0.6)
+	# VFX v2: the haze used to lift the whole frame (aerial perspective + sky
+	# affect both fed the fog colour back into the background), which is what
+	# made every biome read washed out. Both caps are lowered so the fog
+	# darkens distance instead of bleaching it.
+	environment.fog_aerial_perspective = clampf(biome.fog_density * 0.22, 0.0, 0.5)
+	environment.fog_sky_affect = clampf(biome.fog_density * 0.15, 0.0, 0.35)
+	# VFX v2: the fog light used to be the biome's fog colour at full energy,
+	# so distance faded toward a flat pale card. It now takes the biome's own
+	# sky horizon (a real sky colour) at a slightly reduced energy, which keeps
+	# the far end of the course in the sky's family instead of bleaching it.
+	environment.fog_light_color = biome.sky_horizon_color
+	environment.fog_light_energy = 0.85
+	# VFX v2: the ground half of the sky used to glow back at the camera at
+	# full energy, which is what put the pale green wash over the whole lower
+	# frame. It is dropped to a step under the horizon so the ground reads as
+	# ground and the horizon band stays the biome's hue.
+	environment.ambient_light_sky_contribution = 0.3
 	# In depth mode the ramp is absolute: nothing before fog_near is hazed and
 	# fog_density is only reached at fog_far. A begin of 55 and an end of 260 put
 	# the whole playable range inside the clear part of the curve, so every biome
@@ -118,9 +133,14 @@ static func _sky(biome: Biome) -> Sky:
 	if found != null:
 		return found
 	var material := ProceduralSkyMaterial.new()
-	material.sky_top_color = biome.sky_top_color
+	# VFX v2: the biome's sky colours are the *palette*, not the render. A
+	# flat pale gradient is what made the sky read as a backdrop card, so the
+	# zenith is deepened and saturated and the ground half is dropped a step
+	# darker: the horizon band stays the biome's hue, the dome above it gains
+	# depth, and the lower hemisphere stops glowing back into the frame.
+	material.sky_top_color = _rich(biome.sky_top_color)
 	material.sky_horizon_color = biome.sky_horizon_color
-	material.ground_bottom_color = biome.sky_ground_color
+	material.ground_bottom_color = biome.sky_ground_color.darkened(0.18)
 	material.ground_horizon_color = biome.sky_horizon_color
 	# A tight curve keeps the horizon band thin, which is what makes a low sun
 	# read as a sun rather than as a bright smudge across the world.
@@ -139,3 +159,15 @@ static func _sky(biome: Biome) -> Sky:
 ## not one biome's sky leaking into the next.
 static func clear_cache() -> void:
 	_skies.clear()
+
+
+## VFX v2: push a sky colour a step further from grey and a step down in
+## value, so the dome reads as deep sky instead of pale wash. Saturation is
+## applied around the colour's own grey, keeping the hue the biome chose.
+static func _rich(color: Color) -> Color:
+	var grey := color.get_luminance()
+	var saturated := Color(
+		clampf(grey + (color.r - grey) * 1.35, 0.0, 1.0),
+		clampf(grey + (color.g - grey) * 1.35, 0.0, 1.0),
+		clampf(grey + (color.b - grey) * 1.35, 0.0, 1.0))
+	return saturated.darkened(0.06)

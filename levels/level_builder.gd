@@ -21,6 +21,8 @@ enum Surface {
 }
 
 const SHADER := preload("res://world/surface.gdshader")
+## VFX: the shared kit, for the kerb's dark metal trim.
+const GlowFx = preload("res://fx/glow_fx.gd")
 ## VFX: the tileable mottle the surface shader multiplies over its albedo.
 const DETAIL_TEX := preload("res://fx/detail_noise.png")
 ## The surface shader's own detail defaults, kept here so a biome's
@@ -76,6 +78,8 @@ var _biome: Biome
 var _materials: Dictionary[int, ShaderMaterial] = {}
 var _moving_material: ShaderMaterial
 var _trim_material: StandardMaterial3D = null
+## VFX v2: the dark metal band under every kerb's glow line, one per level.
+var _cap_material: StandardMaterial3D = null
 var _grip: PhysicsMaterial
 var _has_bounds: bool = false
 ## What the last [method scenery] call built. See [method scenery_stats].
@@ -96,7 +100,7 @@ func _init(parent: Node3D, biome: Biome) -> void:
 		biome.ground_color.darkened(0.55),
 		biome.ground_roughness, biome.ground_metallic, biome.surface_detail)
 	_materials[Surface.WALL] = _surface_material(
-		biome.rock_color, biome.rock_color.lightened(0.1), biome.rock_color.darkened(0.35),
+		biome.rock_color, biome.rock_color.lightened(0.1), biome.rock_color.darkened(0.5),
 		biome.wall_roughness, biome.wall_metallic, biome.surface_detail)
 	# Ice is a laid sheet: the grain and the grout bevel are the two things a
 	# frozen surface does not have, so it takes a fraction of the biome's detail.
@@ -183,6 +187,15 @@ func wall(from: Vector3, to: Vector3, height: float = 0.7, thickness: float = 0.
 				_trim_material, Vector3(0.0, height / 2.0 + 0.02, 0.0))
 		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		body.add_child(strip)
+	# VFX v2: a dark metal band just under the glow line. The kerb used to end
+	# in bare stone against the sky; the trim gives every platform edge a
+	# machined, darker silhouette. Shared mesh + shared material: one extra
+	# draw call per kerb, no new resources.
+	var cap := Mats.mesh(
+			Mats.box_shared(Vector3(thickness * 0.92, 0.09, run.length() + thickness * 0.96)),
+			_wall_cap_material(), Vector3(0.0, height / 2.0 - 0.03, 0.0))
+	cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	body.add_child(cap)
 	return body
 
 
@@ -626,6 +639,17 @@ func _grow_bounds(center: Vector3, size: Vector3) -> void:
 	var extent := AABB(center - size / 2.0, size)
 	bounds = extent if not _has_bounds else bounds.merge(extent)
 	_has_bounds = true
+
+
+## VFX v2: the dark metal band under every kerb's glow line. One material per
+## level, shared by every kerb in it: lit_mat's triplanar grain + a low rim so
+## the trim reads as machined metal rather than a painted stripe.
+func _wall_cap_material() -> StandardMaterial3D:
+	if _cap_material == null:
+		_cap_material = GlowFx.lit_mat(Color(0.13, 0.14, 0.16), 0.35, 0.18, 0.8)
+		_cap_material.metallic = 0.85
+		_cap_material.metallic_specular = 0.9
+	return _cap_material
 
 
 func _surface_material(color_a: Color, color_b: Color, side: Color,

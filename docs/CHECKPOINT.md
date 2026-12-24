@@ -419,3 +419,51 @@ Verification (Godot 4.7.2 headless, 2026-12-23):
   simulated fall -> respawned at (0,1.1,-8.37) instead of start (0,0.5,0).
 - Probe reach unchanged (max_speed untouched); probe not re-run for this pass.
 - v0.1.10 (110) APK exported.
+
+
+## VFX pass 2 (2026-12-24, commit feat(vfx2), this file)
+
+Pass 1 shot (`build/vfx_shot.png`) read washed out and flat: pale
+translucent track, flat sky, tiny marble, weak contrast. This pass fixes
+the look only -- physics, levels and difficulty values untouched
+(`test_difficulty_tuning.py` 30/30 pins the feel).
+
+- `world/atmosphere.gd`: fog aerial-perspective / sky-affect caps lowered
+  (0.35/0.25 -> 0.22/0.15), fog light now takes the biome sky horizon at
+  0.85 energy instead of the pale fog colour, sky ground half darkened
+  0.18, zenith deepened + saturated per biome (`_rich()`), ambient sky
+  contribution 0.3. Biome `.tres` retuned by script: ambient x0.85,
+  fog_density x0.9, contrast x1.05, saturation x1.06 (moon/night/dusk
+  skipped -- their darkness is the point). Meadow hand-tuned further
+  (sun_energy 1.12, elevation 40, exposure 0.82).
+- `world/surface.gdshader`: sides a clear step darker than tops (x0.72),
+  grout 0.22 -> 0.28, faint fresnel rim (+0.05).
+- `levels/level_builder.gd`: dark metal trim band under every kerb glow
+  line (`_wall_cap_material()`, one shared mesh + material per level).
+- `resources/materials/marble.tres`: glass look -- roughness 0.15,
+  metallic 0.05 / metallic_specular 0.95, subtle blue inner emission
+  (0.3). `game/game.gd` adds `GlowFx.blob_shadow_3d(0.9, 0.55)` contact
+  shadow on the track (visible only while grounded) + faint additive
+  halo; both top-level so they do not spin with the rolling body.
+- `world/scenery.gd`: prop materials via `GlowFx.lit_mat` (grain + bump +
+  rim), contact AO blob under every grounded prop (one shared batch,
+  floating kinds excluded), rock clusters + signposts added to the garden
+  recipe, wide trees get a third layered crown.
+- `fx/glow_fx.gd`: fixed `DEPTH_DRAW_NEVER` -> `DEPTH_DRAW_DISABLED`
+  (the uncommitted kit file did not parse on 4.7.2; this was a hard
+  script error until fixed). Kit textures (detail_noise/normal, shadow,
+  ao_fade) included in the commit.
+
+Verification (Godot 4.7.2 headless, 2026-12-24):
+- `headless_test.tscn`: RESULT=PASS, 0 script errors (exit-time resource
+  line is the documented benign static-cache leak check, now 2 resources
+  with the GlowFx cache joining LevelCatalog).
+- `w1_polish_test.tscn`: W1_PASS (all sections incl. atmo/scenery/mats/
+  guard). `w5_count.tscn`: W5_PASS. `audio_assets_test.tscn`:
+  AUDIO_PASS. `test_difficulty_tuning.py`: RESULT=PASS fails=0/30.
+- Headless boot of `ui/main_menu.tscn`: clean, RC=0.
+- Screenshot: `build/vfx2_shot.png` via `tools/shot_vfx.tscn` (level 0).
+  Compared against pass 1: deeper sky gradient, track tops vs sides
+  separated, marble reads as glass with a contact shadow, scenery props
+  carry AO and richer materials. No new lights, no new particles
+  (worst level 44/190 budget), meshes/materials shared.

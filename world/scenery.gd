@@ -22,11 +22,15 @@ extends RefCounted
 ## Placement is driven by [param seed] (the level index), so a level's skyline is
 ## the same every time it is loaded.
 
+## VFX v2: the shared kit, for lit prop materials and contact-shadow blobs.
+const GlowFx = preload("res://fx/glow_fx.gd")
+
 ## One prop recipe: how many of each kind a biome places. The counts are the
 ## look; the batching means they are not a frame-rate cost.
 const RECIPES := {
 	Biome.SceneryStyle.GARDEN: [
-		["tree", 6], ["bush", 6], ["flower", 4], ["arch", 2], ["hay", 3]],
+		["tree", 6], ["bush", 6], ["flower", 4], ["arch", 2], ["hay", 3],
+		["rock", 3], ["signpost", 2]],
 	Biome.SceneryStyle.JUNGLE: [
 		["canopy_tree", 6], ["fern", 6], ["liana", 5], ["mushroom", 4]],
 	Biome.SceneryStyle.MESA: [
@@ -63,6 +67,9 @@ const LOW_KINDS: Array[String] = [
 	"bush", "flower", "hay", "fern", "mushroom", "scree", "drift", "dune",
 	"disc", "mound", "kelp", "coral", "ring", "breakwater", "fence", "cactus",
 ]
+## VFX v2: kinds that hang in the air or lie flat as a veil — they get no
+## contact-shadow blob, because there is no ground under them to ground them.
+const FLOATING_KINDS: Array[String] = ["island", "shard", "disc"]
 
 var _buckets: Dictionary = {}
 var _kinds := {}
@@ -73,6 +80,8 @@ var _foliage: Material
 var _bark: Material
 var _accent: Material
 var _veil: Material
+## VFX v2: one shared contact-shadow material for the AO blobs under props.
+var _ao: Material
 
 
 ## Builds the ring of props around a finished course and returns what it made:
@@ -115,15 +124,19 @@ static func _clear_of(span: Vector3, direction: Vector3) -> float:
 func _init(biome: Biome) -> void:
 	# Shared materials: one per colour and roughness for the whole level, and
 	# every prop in the level points at the same handful of objects.
-	_structure = Mats.solid_shared(biome.structure_color, 0.86)
-	_rock = Mats.solid_shared(biome.rock_color, 0.9)
-	_foliage = Mats.solid_shared(biome.foliage_color, 0.82)
-	_bark = Mats.solid_shared(biome.bark_color, 0.9)
+	# VFX v2: lit_mat instead of flat solid — triplanar grain + bump + a faint
+	# rim, so a boulder or a trunk carries a skin and a lit edge instead of a
+	# flat colour card. Still one material per kind per level: six objects.
+	_structure = GlowFx.lit_mat(biome.structure_color, 0.86, 0.2, 0.7)
+	_rock = GlowFx.lit_mat(biome.rock_color, 0.9, 0.22, 0.8)
+	_foliage = GlowFx.lit_mat(biome.foliage_color, 0.82, 0.16, 0.9)
+	_bark = GlowFx.lit_mat(biome.bark_color, 0.9, 0.14, 1.1)
 	var accent := biome.accent_color
 	if accent.a <= 0.0:
 		accent = biome.mote_color
 	_accent = Mats.glow_shared(accent, maxf(0.5, biome.accent_energy * 1.6))
 	_veil = Mats.ghost_shared(accent, 0.16)
+	_ao = GlowFx.shadow_mat(0.32)
 
 
 # --- Placement ---------------------------------------------------------------
@@ -151,6 +164,13 @@ func _place_prop(kind: String, rng: RandomNumberGenerator, span: Vector3,
 	var at := center + Vector3(dir.x * out, 0.0, dir.z * out)
 	var size := 0.75 + rng.randf() * 0.9
 	var yaw := rng.randf_range(-0.6, 0.6)
+	# VFX v2: a soft contact-shadow blob under everything that stands on the
+	# ground, so props sit in the world instead of hovering over it. One shared
+	# quad mesh + one shared material: the whole level's AO is a single extra
+	# batch. Floating kinds (islands, shards, veils) get none.
+	if not FLOATING_KINDS.has(kind):
+		_put(_quad(), _ao, at + Vector3.UP * 0.03,
+				Vector3(2.6 * size, 2.6 * size, 1.0), Vector3(-PI / 2.0, 0.0, 0.0))
 	match kind:
 		"tree":
 			_tree(at, size, rng, false)
@@ -166,6 +186,20 @@ func _place_prop(kind: String, rng: RandomNumberGenerator, span: Vector3,
 		"hay":
 			_put(_cylinder(), _bark, at + Vector3.UP * 0.4, Vector3(2.0, 0.8, 2.0),
 					Vector3(0.0, yaw, 0.0))
+		# VFX v2: a cluster of boulders and a waymarker post, so a meadow edge
+		# has something to read besides grass. Both batch like every other prop.
+		"rock":
+			for index in 3:
+				_put(_sphere(), _rock, at + Vector3(rng.randf_range(-1.2, 1.2),
+						0.3 + index * 0.15, rng.randf_range(-1.2, 1.2)),
+						Vector3.ONE * (1.4 - index * 0.35) * size,
+						Vector3(rng.randf() * 0.4, yaw + index, rng.randf() * 0.4))
+		"signpost":
+			_put(_box(), _bark, at + Vector3.UP * 1.1, Vector3(0.18, 2.2, 0.18))
+			_put(_box(), _bark, at + Vector3.UP * 1.9, Vector3(1.6, 0.42, 0.1),
+					Vector3(0.0, yaw, 0.0))
+			_put(_box(), _bark, at + Vector3.UP * 1.45, Vector3(1.2, 0.36, 0.1),
+					Vector3(0.0, yaw + 0.5, 0.0))
 		"arch":
 			_arch(at, size, yaw)
 		"fern":
@@ -423,6 +457,10 @@ func _tree(at: Vector3, size: float, rng: RandomNumberGenerator, wide: bool) -> 
 				Vector3(5.4 * size, 2.4 * size, 5.4 * size))
 		_put(_cone(), _foliage, at + Vector3.UP * (trunk + 2.2 * size),
 				Vector3(3.6 * size, 1.8 * size, 3.6 * size))
+		# VFX v2: a third, smaller crown so a wide tree stacks into a layered
+		# silhouette instead of ending in one blunt cone.
+		_put(_cone(), _foliage, at + Vector3.UP * (trunk + 3.3 * size),
+				Vector3(2.2 * size, 1.3 * size, 2.2 * size))
 	else:
 		_put(_sphere(), _foliage, at + Vector3.UP * (trunk + 0.8 * size),
 				Vector3(2.8 * size, 2.4 * size, 2.8 * size))

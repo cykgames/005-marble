@@ -96,7 +96,10 @@ void fragment() {
 	vec3 top = mix(color_a, color_b, checker) * (1.0 + jitter);
 	top *= mix(1.0, 0.8, seam);
 	top *= 1.0 + speck;
-	vec3 side = side_color * mix(0.85, 1.0, checker);
+	// VFX v2: the sides used to carry the same value as the top, so a slab
+	// read as one flat card. They now sit a clear step darker, which is what
+	// gives every platform a lit face and a shaded face.
+	vec3 side = side_color * mix(0.85, 1.0, checker) * 0.72;
 	side *= 1.0 + speck * 0.6;
 	vec3 albedo = is_top ? top : side;
 	// VFX: mottled detail over the whole surface. The texture is a bright
@@ -116,8 +119,12 @@ void fragment() {
 	vec2 offset = (inside - 0.5) * 2.0;
 	vec2 nearest = abs(offset).x > abs(offset).y
 			? vec2(sign(offset.x), 0.0) : vec2(0.0, sign(offset.y));
-	albedo *= 1.0 - edge * 0.22;
+	albedo *= 1.0 - edge * 0.28;
 	albedo += edge * edge * bevel_light * 0.12;
+	// VFX v2: a faint fresnel rim so a surface grazing the view picks up a
+	// little sky light at its silhouette instead of ending in a hard edge.
+	float fresnel = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 3.0);
+	albedo += fresnel * 0.05;
 
 	ALBEDO = albedo;
 	// Roughness carries more of the grain than the colour does: a speckled skin
