@@ -139,6 +139,8 @@ var _bubble: MeshInstance3D = null
 
 @onready var _mesh: MeshInstance3D = $Mesh
 
+const GlowFx = preload("res://fx/glow_fx.gd")
+
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -150,6 +152,13 @@ func apply_skin(skin: MarbleSkin) -> void:
 	if skin == null or skin.material == null:
 		return
 	_mesh.material_override = skin.material
+	# VFX: flat-coloured skins get the shared fine grain + bump so the marble
+	# reads as a surface, not a colour card. No rim: it washes the marble's
+	# own colour out. The default skin already carries its own texture and
+	# rim, so decorate() is a no-op there.
+	var material := skin.material as StandardMaterial3D
+	if material != null and material.albedo_texture == null:
+		GlowFx.decorate(material, 1.6, 0.0, 0.25)
 
 
 ## Moves the marble somewhere and brings it to rest. Used for the start and for

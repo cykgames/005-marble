@@ -27,6 +27,8 @@ extends RefCounted
 static var _cache: Dictionary = {}
 static var _meshes: Dictionary = {}
 
+const GlowFx = preload("res://fx/glow_fx.gd")
+
 
 ## A flat-coloured material. [param metallic] is for the metal biomes.
 static func solid(color: Color, roughness: float, metallic: float = 0.0) -> StandardMaterial3D:
@@ -129,8 +131,14 @@ static func tube(path: PackedVector3Array, radius: float, sides: int = 10,
 static func solid_shared(color: Color, roughness: float,
 		metallic: float = 0.0) -> StandardMaterial3D:
 	var key := "solid|%f|%f|%f" % [color.to_argb32(), roughness, metallic]
-	return _cache.get(key) if _cache.has(key) else _remember(key,
-			solid(color, roughness, metallic))
+	if _cache.has(key):
+		return _cache[key]
+	var material := solid(color, roughness, metallic)
+	# VFX: world-triplanar mottling + bump + a faint rim so the scenery and
+	# the gimmicks' static parts read as material instead of flat colour.
+	# In place, on the cached instance: no extra materials, no extra state.
+	GlowFx.decorate(material, 0.5, 0.15, 0.55)
+	return _remember(key, material)
 
 
 ## [method glow] with one material per (colour, energy).

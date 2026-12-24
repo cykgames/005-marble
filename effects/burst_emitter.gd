@@ -6,6 +6,8 @@ extends Node3D
 ## would cut itself short. A handful of pre-built children costs nothing and
 ## means a burst is never interrupted, and nothing is allocated mid-run.
 
+const GlowFx = preload("res://fx/glow_fx.gd")
+
 ## CPUParticles3D rather than GPU: the project targets the Compatibility
 ## renderer for the web export, and these bursts are far too small to be worth
 ## the extra requirements.
@@ -25,15 +27,19 @@ func _ready() -> void:
 		particles.explosiveness = 1.0
 		particles.amount = particle_amount
 		particles.lifetime = lifetime
-		particles.mesh = _build_mesh()
+		particles.mesh = GlowFx.quad_mesh()
 		particles.direction = Vector3.UP
 		particles.spread = 65.0
 		particles.initial_velocity_min = 3.0
 		particles.initial_velocity_max = 6.5
 		particles.gravity = Vector3(0.0, -12.0, 0.0)
-		particles.scale_amount_min = 0.7
-		particles.scale_amount_max = 1.3
+		# VFX: soft additive glow sprites instead of hard cubes. The sprite is
+		# transparent at its rim, so the scale is raised to keep the same
+		# visual weight; the per-burst colour rides in through vertex colour.
+		particles.scale_amount_min = 0.3
+		particles.scale_amount_max = 0.55
 		particles.scale_amount_curve = _build_shrink_curve()
+		particles.material_override = _glow_material()
 		add_child(particles)
 		_emitters.append(particles)
 
@@ -49,14 +55,12 @@ func burst(world_position: Vector3, color: Color) -> void:
 	particles.restart()
 
 
-func _build_mesh() -> Mesh:
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.16, 0.16, 0.16)
-	var material := StandardMaterial3D.new()
+## One shared soft-glow material for every slot: white, tinted per burst by
+## the emitter's own colour through vertex colour.
+func _glow_material() -> StandardMaterial3D:
+	var material := GlowFx.particle3d_mat(Color.WHITE)
 	material.vertex_color_use_as_albedo = true
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mesh.material = material
-	return mesh
+	return material
 
 
 func _build_shrink_curve() -> Curve:

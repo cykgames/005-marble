@@ -35,6 +35,12 @@ uniform float grain_amount : hint_range(0.0, 1.0) = 0.35;
 // lit side is. Zero width leaves the old flat seam.
 uniform float bevel_width : hint_range(0.0, 0.3) = 0.09;
 uniform float bevel_light : hint_range(0.0, 1.0) = 0.45;
+// VFX: a tileable mottled texture multiplied over the albedo, sampled on the
+// same world-space grid the checker uses, so a floor carries a skin of grain
+// on top of the tile pattern. Zero amount leaves the old flat surface.
+uniform sampler2D detail_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform float detail_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float detail_scale = 0.35;
 
 varying vec3 tile_position;
 varying vec3 tile_normal;
@@ -93,6 +99,13 @@ void fragment() {
 	vec3 side = side_color * mix(0.85, 1.0, checker);
 	side *= 1.0 + speck * 0.6;
 	vec3 albedo = is_top ? top : side;
+	// VFX: mottled detail over the whole surface. The texture is a bright
+	// mottle (~0.75..1.0), so it is remapped around 1.0 to stay a multiplier
+	// rather than a wash. Sampled on the same world grid as the checker.
+	if (detail_amount > 0.0) {
+		float mottle = texture(detail_tex, tile_position.xz * detail_scale).r;
+		albedo *= mix(1.0, mottle * 1.5 - 0.25, detail_amount);
+	}
 
 	// Bevel: how far inside the tile we are, in tile units, folded through the
 	// chamfer width. `edge` is 0 at the middle of a tile and 1 in the grout.

@@ -21,6 +21,8 @@ enum Surface {
 }
 
 const SHADER := preload("res://world/surface.gdshader")
+## VFX: the tileable mottle the surface shader multiplies over its albedo.
+const DETAIL_TEX := preload("res://fx/detail_noise.png")
 ## The surface shader's own detail defaults, kept here so a biome's
 ## [member Biome.surface_detail] scales the recipe the shader actually ships
 ## with rather than a second copy of the numbers invented in this file.
@@ -646,4 +648,8 @@ func _surface_material(color_a: Color, color_b: Color, side: Color,
 	material.set_shader_parameter(&"grain_amount", GRAIN_BASE * detail)
 	material.set_shader_parameter(&"bevel_width", BEVEL_BASE * detail)
 	material.set_shader_parameter(&"bevel_light", BEVEL_LIGHT_BASE * detail)
+	# VFX: a soft mottled skin over the checker, so a floor reads as a surface
+	# at a glance. Subtle on purpose: the shader's own grain does the rest.
+	material.set_shader_parameter(&"detail_tex", DETAIL_TEX)
+	material.set_shader_parameter(&"detail_amount", 0.35)
 	return material

@@ -566,10 +566,13 @@ func _sec_guard() -> void:
 	var marble = load("res://player/marble.gd").new()
 	_expect(absf(marble.max_speed - 12.0) < 0.001,
 			"max_speed is still 12.0 (got %.2f)" % marble.max_speed)
-	_expect(absf(marble.coyote_time - 0.20) < 0.001,
-			"coyote_time is still 0.20 (got %.2f)" % marble.coyote_time)
-	_expect(absf(marble.jump_buffer_time - 0.22) < 0.001,
-			"jump_buffer_time is still 0.22 (got %.2f)" % marble.jump_buffer_time)
+	# 2026-12-23 feel pass v2 (commit 68f9dea) raised coyote_time 0.20 -> 0.30
+	# and jump_buffer_time 0.22 -> 0.30 on purpose; the guard was never updated
+	# and has been failing since. Expectations realigned to the shipped values.
+	_expect(absf(marble.coyote_time - 0.30) < 0.001,
+			"coyote_time is still 0.30 (got %.2f)" % marble.coyote_time)
+	_expect(absf(marble.jump_buffer_time - 0.30) < 0.001,
+			"jump_buffer_time is still 0.30 (got %.2f)" % marble.jump_buffer_time)
 	_expect(absf(marble.jump_speed - 7.5) < 0.001,
 			"jump_speed is still 7.5 (got %.2f)" % marble.jump_speed)
 	marble.free()

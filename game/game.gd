@@ -96,6 +96,17 @@ var _wing: Node3D = null
 
 
 func _ready() -> void:
+	# VFX: the kit's post pass — soft bloom, vignette, grain, flash. The
+	# threshold is raised well above the kit default (0.55) because this game's
+	# pastel biomes are bright by design: at the default the whole white floor
+	# blooms and the frame washes out. Only emissive accents (gems, goal beam,
+	# portals, trim) clear 0.85.
+	VisualFx.configure({
+		"bloom_strength": 0.35,
+		"bloom_threshold": 0.85,
+		"vignette": 0.22,
+		"grain": 0.015,
+	})
 	_level = LevelCatalog.at(GameState.current_level)
 	# Music: crossfade to the track that fits this level's biome and weather.
 	Music.play_track(Music.track_for_level(_level, GameState.current_level))
@@ -302,6 +313,8 @@ func _on_finish_reached(pad: FinishPad) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Audio.play(&"finish")
 	_hud.flash(Color(1, 1, 1, 0.35))
+	# VFX: a soft warm-white bloom wash to land the level clear.
+	VisualFx.flash(Color(1.0, 0.95, 0.8), 0.25, 4.0)
 	_bursts.burst(pad.global_position + Vector3.UP, FinishPad.OPEN_COLOR)
 	_fx.ring(pad.global_position, FinishPad.OPEN_COLOR, 1.6)
 	_fx.spray(pad.global_position + Vector3.UP, FinishPad.OPEN_COLOR)
@@ -412,6 +425,8 @@ func _respawn() -> void:
 	_marble.teleport(_respawn_position)
 	_camera.add_trauma(0.6)
 	_hud.flash(Color(1.0, 0.3, 0.25, 0.4))
+	# VFX: a brief red wash over the whole frame, on top of the HUD flash.
+	VisualFx.flash(Color(1.0, 0.3, 0.25), 0.3, 5.0)
 	Audio.play(&"crash", -4.0)
 	# Wait for the teleport to land before the camera jumps to it.
 	await get_tree().physics_frame
@@ -440,6 +455,8 @@ func _on_pickup_taken(pickup: PowerUpPickup) -> void:
 		Audio.play(&"power_down", -2.0, 0.0, 0.8)
 		_camera.add_trauma(0.35)
 		_hud.flash(Color(PowerUps.color(kind), 0.3))
+		# VFX: the trap lands as a tinted wash, not just a HUD flash.
+		VisualFx.flash(Color(PowerUps.color(kind), 1.0), 0.22, 5.0)
 	else:
 		Audio.play(&"power_up")
 	if not _seen_kinds.has(kind):

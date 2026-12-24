@@ -14,6 +14,8 @@ const COLORS: Array[Color] = [
 ## Height of the gem's centre above the point it was placed at.
 const HOVER := 0.9
 
+const GlowFx = preload("res://fx/glow_fx.gd")
+
 var color := COLORS[0]
 ## Where the gem was placed, so the magnet can only ever pull it, not lose it.
 var taken: bool = false
@@ -34,6 +36,9 @@ func _init(color_index: int = 0) -> void:
 	_mesh = Mats.mesh(Mats.sphere_shared(0.34, 6, 2, 0.9),
 			Mats.glow_shared(color, 0.45), Vector3.UP * HOVER)
 	add_child(_mesh)
+	# VFX: a small soft halo so the gem reads as a light source from a
+	# distance; shares one quad mesh and one material per colour.
+	add_child(GlowFx.halo3d(Vector3.UP * HOVER, color, 1.0))
 	_time = randf() * TAU
 	body_entered.connect(_on_body_entered)
 

@@ -24,6 +24,7 @@ SceneManager="*res://autoload/scene_manager.gd"
 Audio="*res://autoload/audio.gd"
 Music="*res://autoload/music.gd"
 Controls="*res://autoload/controls.gd"
+VisualFx="*res://fx/VisualFx.gd"
 
 [display]
 

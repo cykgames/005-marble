@@ -13,6 +13,8 @@ const COOLDOWN := 0.8
 const MIN_EXIT_SPEED := 5.0
 const RING_HEIGHT := 1.15
 
+const GlowFx = preload("res://fx/glow_fx.gd")
+
 var partner: Portal = null
 
 var _cooldown: float = 0.0
@@ -45,6 +47,9 @@ func _init(color: Color = Color(0.3, 0.8, 1.0)) -> void:
 	_disc.rotation.x = PI / 2.0
 	_disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_disc)
+	# VFX: soft additive halo in the doorway, so a portal reads as a light
+	# source from across the course.
+	add_child(GlowFx.halo3d(Vector3.UP * RING_HEIGHT, color, 2.8))
 	body_entered.connect(_on_body_entered)
 
 

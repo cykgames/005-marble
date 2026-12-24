@@ -7,6 +7,8 @@ signal reached(pad: FinishPad)
 const LOCKED_COLOR := Color(1.0, 0.3, 0.25)
 const OPEN_COLOR := Color(0.35, 1.0, 0.55)
 
+const GlowFx = preload("res://fx/glow_fx.gd")
+
 var locked: bool = true:
 	set(value):
 		locked = value
@@ -15,6 +17,7 @@ var locked: bool = true:
 var _ring_material: StandardMaterial3D
 var _beam_material: StandardMaterial3D
 var _beam: MeshInstance3D
+var _halo: MeshInstance3D
 var _time: float = 0.0
 
 
@@ -43,6 +46,10 @@ func _init() -> void:
 	_beam = Mats.mesh(column, _beam_material, Vector3.UP * 7.0)
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_beam)
+	# VFX: one soft additive halo over the pad, the goal is the level's hero
+	# emitter and bloom alone reads too thin from the camera's distance.
+	_halo = GlowFx.halo3d(Vector3.UP * 0.5, LOCKED_COLOR, 3.4)
+	add_child(_halo)
 	body_entered.connect(_on_body_entered)
 	_refresh()
 
@@ -60,6 +67,8 @@ func _refresh() -> void:
 	_ring_material.albedo_color = color
 	_ring_material.emission = color
 	_beam_material.albedo_color = Color(color, 0.16)
+	if _halo != null:
+		_halo.material_override = GlowFx.halo3d_mat(color)
 
 
 func _on_body_entered(body: Node3D) -> void:

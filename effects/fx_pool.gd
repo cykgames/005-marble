@@ -27,6 +27,8 @@ const SPRAY_AMOUNT := 12
 const PUFF_AMOUNT := 8
 const SPARK_AMOUNT := 10
 
+const GlowFx = preload("res://fx/glow_fx.gd")
+
 ## Seconds a ring takes to open and vanish, and how wide it gets.
 const RING_LIFE := 0.45
 const RING_REACH := 3.4
@@ -48,20 +50,30 @@ var _budget := 0
 
 
 func _ready() -> void:
-	var spray_mesh := _particle_mesh(Vector3(0.13, 0.13, 0.13))
+	# VFX: every kind draws a soft round glow sprite instead of a hard cube.
+	# The sprite is transparent at its rim, so each kind's scale is raised to
+	# keep the visual weight of the box it replaces; the per-fire colour rides
+	# in through vertex colour on one shared material per blend mode.
+	var glow_mat := _tinted(GlowFx.particle3d_mat(Color.WHITE))
+	var dust_mat := _tinted(GlowFx.dust3d_mat(Color.WHITE))
+	var spray_mesh := GlowFx.quad_mesh()
 	for _index in SLOTS:
-		_sprays.append(_make_emitter(spray_mesh, SPRAY_AMOUNT, 0.5, Vector3.UP,
-				62.0, 3.0, 6.0, Vector3(0.0, -13.0, 0.0)))
+		_sprays.append(_make_emitter(spray_mesh, glow_mat, SPRAY_AMOUNT, 0.5,
+				Vector3.UP, 62.0, 3.0, 6.0, Vector3(0.0, -13.0, 0.0),
+				0.28, 0.5))
 	# A puff goes the other way from a spray: slow, buoyant, and it hangs.
-	var puff_mesh := _particle_mesh(Vector3(0.22, 0.22, 0.22))
+	# Dust, not glow: a landing cloud is matter, not light.
+	var puff_mesh := GlowFx.quad_mesh()
 	for _index in SLOTS:
-		_puffs.append(_make_emitter(puff_mesh, PUFF_AMOUNT, PUFF_LIFE, Vector3.UP,
-				180.0, 0.6, 1.6, Vector3(0.0, 0.8, 0.0)))
+		_puffs.append(_make_emitter(puff_mesh, dust_mat, PUFF_AMOUNT, PUFF_LIFE,
+				Vector3.UP, 180.0, 0.6, 1.6, Vector3(0.0, 0.8, 0.0),
+				0.5, 0.9))
 	# Sparks are the trail: fired along the marble's own direction of travel.
-	var spark_mesh := _particle_mesh(Vector3(0.05, 0.05, 0.34))
+	var spark_mesh := GlowFx.quad_mesh()
 	for _index in SLOTS:
-		_sparks.append(_make_emitter(spark_mesh, SPARK_AMOUNT, 0.3, Vector3.UP,
-				18.0, 2.0, 4.5, Vector3(0.0, -4.0, 0.0)))
+		_sparks.append(_make_emitter(spark_mesh, glow_mat, SPARK_AMOUNT, 0.3,
+				Vector3.UP, 18.0, 2.0, 4.5, Vector3(0.0, -4.0, 0.0),
+				0.14, 0.26))
 	var ring_mesh := Mats.torus_shared(0.78, 1.0, 4, 24)
 	for _index in SLOTS:
 		var ring := Mats.mesh(ring_mesh, null)
@@ -162,8 +174,9 @@ func _fire(emitters: Array[CPUParticles3D], index: int, at: Vector3,
 	emitter.restart()
 
 
-func _make_emitter(mesh: Mesh, amount: int, life: float, direction: Vector3,
-		spread: float, slow: float, fast: float, gravity: Vector3) -> CPUParticles3D:
+func _make_emitter(mesh: Mesh, material: Material, amount: int, life: float,
+		direction: Vector3, spread: float, slow: float, fast: float,
+		gravity: Vector3, scale_min: float, scale_max: float) -> CPUParticles3D:
 	var particles := CPUParticles3D.new()
 	particles.emitting = false
 	particles.one_shot = true
@@ -171,13 +184,14 @@ func _make_emitter(mesh: Mesh, amount: int, life: float, direction: Vector3,
 	particles.amount = amount
 	particles.lifetime = life
 	particles.mesh = mesh
+	particles.material_override = material
 	particles.direction = direction
 	particles.spread = spread
 	particles.initial_velocity_min = slow
 	particles.initial_velocity_max = fast
 	particles.gravity = gravity
-	particles.scale_amount_min = 0.7
-	particles.scale_amount_max = 1.3
+	particles.scale_amount_min = scale_min
+	particles.scale_amount_max = scale_max
 	var shrink := Curve.new()
 	shrink.add_point(Vector2(0.0, 1.0))
 	shrink.add_point(Vector2(1.0, 0.0))
@@ -186,17 +200,11 @@ func _make_emitter(mesh: Mesh, amount: int, life: float, direction: Vector3,
 	return particles
 
 
-## An unshaded cube that takes the emitter's colour as its albedo. Built once
-## per kind at load and shared by that kind's slots; deliberately not from the
-## shared mesh cache, because it gets its own material written onto it.
-func _particle_mesh(size: Vector3) -> Mesh:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var material := StandardMaterial3D.new()
+## The shared glow/dust materials take their tint from the emitter's own
+## colour, so they must read vertex colour as albedo.
+func _tinted(material: StandardMaterial3D) -> StandardMaterial3D:
 	material.vertex_color_use_as_albedo = true
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mesh.material = material
-	return mesh
+	return material
 
 
 static func ease_out_cubic(t: float) -> float:
