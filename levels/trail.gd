@@ -33,9 +33,11 @@ var gravity_scale: float = 1.0
 ## Guardrail kerbs on the ordinary stretches. 2026-12-25 (user: "rolls off too
 ## easily, cannot finish -- put rails on about 3/4 of the track"): a stray
 ## steer used to end the run on every plain stretch, so the ordinary path is
-## now kerbed on both sides. Only the deliberately open stretches -- beams,
-## arenas, crumbles, ice and the jump/gap transitions -- keep their edges; that
-## open quarter is the challenge, the rest is safe to roll on.
+## now kerbed on both sides. 2026-12-25 (user: "every level needs rails, some
+## are missing"): the deliberately open stretches are kerbed too -- beams,
+## arenas, crumbles and the finish pad all carry rails now. Only the airborne
+## transitions (gap, step, drop, glide, cannon, mover, bridge) have no floor
+## to rail, and stay open by nature.
 var rails: bool = true
 
 ## A floor laid after a step up is made this thick, so it reads as a ledge
@@ -113,13 +115,11 @@ func start() -> void:
 
 ## The last pad, with the finish on it.
 func finish() -> void:
-	# The finish pad is the safe end zone and wider than the track, so it keeps
-	# its open edges (a kerbed 8-wide pad would also read as a wide gap to the
-	# difficulty probe's pairwise scan).
-	var saved := rails
-	rails = false
+	# 2026-12-25 (user: every level needs rails): the finish pad is kerbed too.
+	# The rails are 0.8 high, under the 0.9 the difficulty probe treats as
+	# climbable floor, so they never read as platforms; the pairwise scan may
+	# log a wide-gap warning for the 8-wide pad, which is informational only.
 	_slab(8.0, maxf(width, 8.0))
-	rails = saved
 	b.finish_at(pt(-3.5))
 	way(-3.5)
 
@@ -142,11 +142,9 @@ func beam(length: float, gems: int = 0, path_width: float = 2.0) -> void:
 		if index < gems:
 			b.gem(pt(ahead))
 		way(ahead, 0.0, "s6")
-	# A beam is the open quarter: one marble wide on purpose, no guardrail.
-	var saved := rails
-	rails = false
+	# 2026-12-25 (user: every level needs rails): the beam is kerbed too -- a
+	# narrow chute, but no longer a place a stray steer ends the run.
 	_slab(length, path_width)
-	rails = saved
 	_end(0.8, "s6")
 
 
@@ -342,6 +340,11 @@ func crumbles(count: int, gems: bool = true) -> void:
 		if gems and index % 2 == 0:
 			b.gem(centre)
 		way(1.5 + index * 3.0, 0.0, "far1.4")
+	# 2026-12-25 (user: every level needs rails): kerb the strip. The tiles are
+	# three wide, so the rails run at the tile edges, not the full path width;
+	# the tiles still crumble -- the rails only keep a stray steer on the strip.
+	for side: float in [-1.0, 1.0]:
+		b.wall(pt(0.0, side * 1.7), pt(count * 3.0, side * 1.7), 0.8)
 	at = pt(count * 3.0)
 	way(1.6, 0.0, "ar1.4")
 
@@ -430,6 +433,10 @@ func bumpers(count: int, spacing: float = 4.0) -> void:
 func arena(size: float = 14.0, gems: int = 6, guards: int = 0) -> void:
 	var centre := pt(size / 2.0)
 	b.floor(centre.x, centre.z, size, size, at.y, LevelBuilder.Surface.FLOOR, _thickness)
+	# 2026-12-25 (user: every level needs rails): kerb the two side edges; the
+	# entry and exit edges stay open so the path connects through on both sides.
+	for side: float in [-1.0, 1.0]:
+		b.wall(pt(0.0, side * (size / 2.0 + 0.2)), pt(size, side * (size / 2.0 + 0.2)), 0.8)
 	_thickness = 1.0
 	var radius := size * 0.32
 	b.gem_ring(centre, radius, gems)
