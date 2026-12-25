@@ -30,6 +30,13 @@ var heading: int = 0
 var width: float = 6.0
 ## The level's gravity, so a bounce pad is sized for the world it is in.
 var gravity_scale: float = 1.0
+## Guardrail kerbs on the ordinary stretches. 2026-12-25 (user: "rolls off too
+## easily, cannot finish -- put rails on about 3/4 of the track"): a stray
+## steer used to end the run on every plain stretch, so the ordinary path is
+## now kerbed on both sides. Only the deliberately open stretches -- beams,
+## arenas, crumbles, ice and the jump/gap transitions -- keep their edges; that
+## open quarter is the challenge, the rest is safe to roll on.
+var rails: bool = true
 
 ## A floor laid after a step up is made this thick, so it reads as a ledge
 ## and not a slab hanging in the air.
@@ -106,7 +113,13 @@ func start() -> void:
 
 ## The last pad, with the finish on it.
 func finish() -> void:
+	# The finish pad is the safe end zone and wider than the track, so it keeps
+	# its open edges (a kerbed 8-wide pad would also read as a wide gap to the
+	# difficulty probe's pairwise scan).
+	var saved := rails
+	rails = false
 	_slab(8.0, maxf(width, 8.0))
+	rails = saved
 	b.finish_at(pt(-3.5))
 	way(-3.5)
 
@@ -129,7 +142,11 @@ func beam(length: float, gems: int = 0, path_width: float = 2.0) -> void:
 		if index < gems:
 			b.gem(pt(ahead))
 		way(ahead, 0.0, "s6")
+	# A beam is the open quarter: one marble wide on purpose, no guardrail.
+	var saved := rails
+	rails = false
 	_slab(length, path_width)
+	rails = saved
 	_end(0.8, "s6")
 
 
@@ -137,6 +154,16 @@ func beam(length: float, gems: int = 0, path_width: float = 2.0) -> void:
 func turn(direction: int) -> void:
 	var centre := pt(width / 2.0)
 	b.floor(centre.x, centre.z, width, width, at.y, LevelBuilder.Surface.FLOOR, _thickness)
+	if rails:
+		# Kerb the two edges the path does not pass through: the far edge in the
+		# old heading (rolling straight off a corner is the classic fall) and the
+		# outside edge of the turn. The entry and exit edges stay open so the
+		# path connects through on both sides.
+		var far := centre + AHEAD[heading] * (width / 2.0 + 0.2)
+		var outside := centre + SIDE[heading] * (width / 2.0 + 0.2) \
+				* (1.0 if direction == LEFT else -1.0)
+		b.wall(far - SIDE[heading] * width / 2.0, far + SIDE[heading] * width / 2.0, 0.8)
+		b.wall(outside - AHEAD[heading] * width / 2.0, outside + AHEAD[heading] * width / 2.0, 0.8)
 	_thickness = 1.0
 	way(width / 2.0)
 	heading = posmod(heading - direction, 4)
@@ -371,7 +398,12 @@ func ice(length: float, gems: int = 0, kerbs: bool = true, path_width: float = -
 		var ahead := length * (index + 1.0) / (gems + 1.0)
 		b.gem(pt(ahead))
 		way(ahead, 0.0, "s6")
+	# Ice lays its own kerbs above (when [param kerbs]); the slab must not add a
+	# second pair, and ice with kerbs off is deliberately open.
+	var saved := rails
+	rails = false
 	_slab(length, wide, LevelBuilder.Surface.ICE)
+	rails = saved
 	_end(1.0, "s5")
 
 
@@ -503,5 +535,18 @@ func _slab(length: float, path_width: float = -1.0,
 	var across := heading % 2 == 0
 	b.floor(centre.x, centre.z, wide if across else length, length if across else wide,
 		at.y, surface, _thickness)
+	if rails:
+		_kerb(length, wide)
 	_thickness = 1.0
 	at = pt(length)
+
+
+## Guardrail kerbs along both sides of the stretch just laid, from the cursor's
+## old position to its new one. Same primitive and offset as the ice kerbs, so
+## the edges read the same; a little taller (0.8) to read as a guardrail, and
+## still under the 0.9 the difficulty probe treats as climbable floor, so the
+## probe never mistakes a rail for a platform.
+func _kerb(length: float, wide: float) -> void:
+	for side: float in [-1.0, 1.0]:
+		b.wall(pt(0.0, side * (wide / 2.0 + 0.2)), pt(length, side * (wide / 2.0 + 0.2)),
+			0.8)
